@@ -8,6 +8,8 @@
           "coordinates": [-73.67921611635055, 42.72933993024484]
         },
         "properties": {
+          "id": "dcc",
+          "short": "DCC",
           "name": "Darrin Communications Center (DCC)",
           "location": "RPI Campus",
           "departments": ["Communication and Media", "Electrical, Computer, and Systems Engineering"],
@@ -22,6 +24,8 @@
           "coordinates": [-73.67863020334609, 42.72936700438245]
         },
         "properties": {
+          "id": "cii",
+          "short": "CII",
           "name": "Low Center for Industrial Innovation (CII)",
           "location": "RPI Campus",
           "departments": ["Mechanical, Aerospace, and Nuclear Engineering", "Industrial and Systems Engineering"],
@@ -36,6 +40,8 @@
           "coordinates": [-73.68119608936347, 42.730054595010635]
         },
         "properties": {
+          "id": "greene",
+          "short": "Greene",
           "name": "Greene Building",
           "location": "RPI Campus",
           "departments": ["Architecture"],
@@ -50,6 +56,8 @@
           "coordinates": [-73.68253413169256, 42.73089396061268]
         },
         "properties": {
+          "id": "walker",
+          "short": "Walker Lab",
           "name": "Walker Laboratory",
           "location": "RPI Campus",
           "departments": ["Chemical and Biological Engineering"],
@@ -64,6 +72,8 @@
           "coordinates": [-73.68030816052801, 42.72963463828187]
         },
         "properties": {
+          "id": "jec",
+          "short": "JEC",
           "name": "J. Erik Jonsson Engineering Center (JEC)",
           "location": "RPI Campus",
           "departments": ["Electrical, Computer, and Systems Engineering", "Mechanical, Aerospace, and Nuclear Engineering", "Civil and Environmental Engineering"],
@@ -78,6 +88,8 @@
           "coordinates": [-73.68159850285693, 42.730994826460034]
         },
         "properties": {
+          "id": "sage-lab",
+          "short": "Sage Lab",
           "name": "Sage Laboratory",
           "location": "RPI Campus",
           "departments": ["Biological Sciences", "Mathematical Sciences"],
@@ -92,6 +104,8 @@
           "coordinates": [-73.678401302857, 42.72835742653425]
         },
         "properties": {
+          "id": "cbis",
+          "short": "CBIS",
           "name": "Center for Biotechnology and Interdisciplinary Studies (CBIS)",
           "location": "RPI Campus",
           "departments": ["Biological Sciences", "Biomedical Engineering", "Chemical and Biological Engineering"],
@@ -106,6 +120,8 @@
           "coordinates": [-73.68180740285705, 42.72840504527305]
         },
         "properties": {
+          "id": "mrc",
+          "short": "MRC",
           "name": "Materials Research Center (MRC)",
           "location": "RPI Campus",
           "departments": ["Materials Science and Engineering"],
@@ -120,6 +136,8 @@
           "coordinates": [-73.68123957402155, 42.72828952664647]
         },
         "properties": {
+          "id": "cogswell",
+          "short": "Cogswell",
           "name": "Cogswell Laboratory",
           "location": "RPI Campus",
           "departments": ["Physics", "Applied Physics"],

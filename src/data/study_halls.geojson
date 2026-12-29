@@ -8,6 +8,8 @@
           "coordinates": [-73.68254, 42.72940]
         },
         "properties": {
+          "id": "folsom",
+          "short": "Folsom Library",
           "name": "Folsom Library",
           "location": "110 8th St, Troy, NY 12180",
           "hours": {
@@ -28,6 +30,8 @@
           "coordinates": [-73.6786448605281, 42.727664640499405]
         },
         "properties": {
+          "id": "academy-lounge",
+          "short": "Academy Hall",
           "name": "Academy Hall Study Lounge",
           "location": "RPI Campus",
           "hours": {
@@ -45,6 +49,8 @@
           "coordinates": [-73.67925348708572, 42.729373696582314]
         },
         "properties": {
+          "id": "dcc-study",
+          "short": "DCC Study",
           "name": "Darrin Communications Center (DCC) Study Areas",
           "location": "RPI Campus",
           "hours": {
@@ -62,6 +68,8 @@
           "coordinates": [-73.67667368730342, 42.72995305182842]
         },
         "properties": {
+          "id": "union",
+          "short": "Student Union",
           "name": "Student Union Study Spaces",
           "location": "RPI Campus",
           "hours": {

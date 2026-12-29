@@ -8,6 +8,8 @@
           "coordinates": [-73.67925268936362, 42.72729244036527]
         },
         "properties": {
+          "id": "academy-lot",
+          "short": "Academy Lot",
           "name": "Academy Hall Parking Lot",
           "location": "Corner of 15th Street & College Avenue",
           "permit_required": true,
@@ -24,6 +26,8 @@
           "coordinates": [-73.6821126012116, 42.72787229949983]
         },
         "properties": {
+          "id": "college-garage",
+          "short": "College Garage",
           "name": "College Avenue Parking Garage",
           "location": "College Avenue",
           "permit_required": true,
@@ -40,6 +44,8 @@
           "coordinates": [-73.67977706819893, 42.732103746803894]
         },
         "properties": {
+          "id": "north-lot",
+          "short": "North Lot",
           "name": "North Lot",
           "location": "North of the Jonsson Engineering Center",
           "permit_required": true,
@@ -56,6 +62,8 @@
           "coordinates": [-73.682067533541, 42.73180047859654]
         },
         "properties": {
+          "id": "west-lot",
+          "short": "West Lot",
           "name": "West Lot",
           "location": "West of the Low Center for Industrial Innovation",
           "permit_required": true,
@@ -72,6 +80,8 @@
           "coordinates": [-73.66743905681253, 42.731436950656466]
         },
         "properties": {
+          "id": "ecav",
+          "short": "ECAV Parking",
           "name": "East Campus Athletic Village (ECAV) Parking",
           "location": "Adjacent to ECAV",
           "permit_required": true,

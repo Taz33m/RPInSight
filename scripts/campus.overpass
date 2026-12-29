@@ -1,0 +1,13 @@
+[out:json][timeout:30][bbox:42.718,-73.696,42.741,-73.660];
+(
+ way["building"];
+ way["highway"];
+ way["natural"~"^(water|wood|scrub|grassland)$"];
+ way["landuse"~"^(grass|forest|meadow|recreation_ground)$"];
+ way["leisure"~"^(park|garden|pitch|track|playground)$"];
+ way["amenity"~"^(university|parking)$"];
+ relation["building"];
+ relation["natural"="water"];
+ relation["amenity"="university"];
+);
+out geom;
