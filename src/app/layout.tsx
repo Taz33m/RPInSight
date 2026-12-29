@@ -1,22 +1,19 @@
+import 'leaflet/dist/leaflet.css'
 import './globals.css'
-import { Inter } from 'next/font/google'
+import localFont from 'next/font/local'
 
-const inter = Inter({ subsets: ['latin'] })
+const geist = localFont({ src: './fonts/GeistVF.woff', weight: '100 900', display: 'swap' })
 
 export const metadata = {
-  title: 'RPInSight',
+  title: 'RPInSight · RPI campus map',
   description:
-    'AI-assisted RPI campus navigation with curated geospatial location data, Mapbox routing, and campus search.',
+    'Find study spaces, dining halls, classrooms and parking at Rensselaer Polytechnic Institute in Troy, NY.',
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={inter.className}>{children}</body>
+      <body className={geist.className}>{children}</body>
     </html>
   )
 }

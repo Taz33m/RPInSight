@@ -1,27 +1,12 @@
-# Security Policy
+# Security and privacy
 
-RPInSight is a portfolio project, but it still follows basic public-repo security hygiene.
+Report concerns privately to the repository owner. Avoid publishing credentials, location data or reproduction steps for unresolved vulnerabilities.
 
-## Supported Scope
+- Keep server credentials in local or hosting environment settings. Only public Mapbox browser tokens belong in `NEXT_PUBLIC_*`. Restrict public tokens to the intended origins and permissions.
+- Ordinary searches and distance calculations run locally. The browser asks for location only after a user action. Saved place IDs use browser storage.
+- Optional route requests send coordinates to Mapbox. The server validates travel modes and endpoint bounds, omits token-bearing URLs from application errors and returns only the first validated route.
+- The optional assistant sends a query and directory context to OpenAI. The application accepts only an existing place ID. Descriptions and coordinates come from the directory.
+- In-memory throttling applies per process. On a public deployment configure a trusted forwarding proxy and enforce request limits at the edge.
+- The app renders text through React and restricts external directory links to HTTPS. Next.js response headers limit framing and browser permissions.
 
-Security review covers the public Next.js application, API routes, bundled GeoJSON data, and environment-variable handling in this repository.
-
-## Reporting
-
-Please report security concerns privately to the repository owner instead of opening a public issue with exploit details.
-
-## Current Guardrails
-
-- Mapbox and OpenAI credentials are read from environment variables.
-- Server routes validate request shape before calling external APIs.
-- Search and directions routes include lightweight request throttling.
-- Directions are bounded to the campus area to reduce accidental token abuse.
-- Directions requests avoid logging token-bearing Mapbox URLs.
-- Map popup HTML escapes bundled GeoJSON properties before rendering.
-- Security headers disable framing, MIME sniffing, and unnecessary browser permissions.
-
-## Non-Goals
-
-- RPInSight is not an official RPI service.
-- Campus locations are a compact curated dataset, not an authoritative facilities database.
-- Search answers may be approximate and should be treated as navigation assistance, not emergency guidance.
+This is an independent campus guide with approximate pins. Confirm local conditions and use official channels for emergency or accessibility guidance.

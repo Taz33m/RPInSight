@@ -1,140 +1,57 @@
 # RPInSight
 
-<p align="center">
-  <strong>AI-assisted campus navigation with Mapbox, GeoJSON, and curated RPI location data.</strong>
-</p>
+Find a study room, dining hall, lecture building or parking lot at Rensselaer Polytechnic Institute in Troy, NY. The map and all 22 places work locally without an account or API key.
 
-<p align="center">
-  <img alt="Status: portfolio" src="https://img.shields.io/badge/status-portfolio-7c3aed" />
-  <img alt="Next.js" src="https://img.shields.io/static/v1?label=&message=Next.js&color=000000" />
-  <img alt="React" src="https://img.shields.io/static/v1?label=&message=React&color=61dafb" />
-  <img alt="Mapbox" src="https://img.shields.io/static/v1?label=&message=Mapbox&color=4264fb" />
-  <img alt="GeoJSON" src="https://img.shields.io/static/v1?label=&message=GeoJSON&color=16a34a" />
-  <img alt="Security reviewed" src="https://img.shields.io/badge/security-reviewed-0f766e" />
-</p>
+![RPInSight’s searchable campus directory beside a map of RPI with labeled pins for study, dining, lecture and parking](docs/campus.png)
 
-RPInSight is a campus navigation prototype for Rensselaer Polytechnic Institute. It combines a Mapbox campus map, curated GeoJSON location layers, directions, and a campus-grounded search assistant for finding dining, study, lecture, and parking locations.
+Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Mobile view](docs/mobile.png) · [Map data and corrections](docs/map-data.md)
 
-**Quick nav:** [Demo Scope](#demo-scope) · [Features](#core-features) · [Data](#campus-data) · [Architecture](#architecture) · [Security](#security-and-privacy) · [Quick Start](#quick-start) · [Validation](#validation)
+## Run it
 
-## Demo Scope
+Use Node.js 22.12+ or 24 and npm.
 
-RPInSight is supporting evidence for my QGIS/geospatial portfolio. It is not the main QGIS proof; the flagship asset package lives here:
-
-<https://github.com/Taz33m/qgis-ai-geospatial-assets>
-
-This repo shows the adjacent product layer: turning curated location data into a usable map interface with route UX, search, and location-aware responses.
-
-## Core Features
-
-- **Mapbox campus map:** interactive RPI campus navigation with custom style support.
-- **Curated GeoJSON layers:** dining, study, lecture, and parking points stored under `src/data/`.
-- **Campus search assistant:** `/api/search` grounds answers in the local campus dataset and returns a building name, description, coordinates, and confidence cue.
-- **Directions API route:** `/api/directions` proxies Mapbox Directions requests without logging token-bearing URLs.
-- **Route rendering:** walking, cycling, and driving paths are drawn back onto the map.
-- **Data QA panel:** the UI links this product back to the public QGIS QA portfolio.
-
-## Product Flow
-
-```mermaid
-flowchart LR
-  User["Campus query"] --> Search["/api/search"]
-  Search --> Data["Curated GeoJSON layers"]
-  Search --> Answer["Building + description + confidence"]
-  Answer --> Map["Mapbox marker / fly-to"]
-  User --> Location["Optional geolocation"]
-  Location --> Directions["/api/directions"]
-  Directions --> Route["Rendered route layer"]
-```
-
-## Campus Data
-
-| Layer | File | Count | Purpose |
-|---|---:|---:|---|
-| Dining halls | `src/data/dining_halls.geojson` | 4 | Meal-plan dining and food locations. |
-| Study halls | `src/data/study_halls.geojson` | 4 | Library and student study spaces. |
-| Lecture halls | `src/data/lecture_halls.geojson` | 9 | Major classroom and academic buildings. |
-| Parking | `src/data/parking.geojson` | 5 | Visitor and permit parking points. |
-
-The campus dataset is intentionally compact and reviewable. Search confidence is explicit: exact matches use curated coordinates, while uncertain results are marked approximate or withheld.
-
-## Architecture
-
-RPInSight is a Next.js application with three small layers:
-
-- **UI layer:** `src/components/MapComponent.jsx`, `SearchBar.tsx`, and supporting UI components.
-- **Data layer:** bundled GeoJSON feature collections in `src/data/`.
-- **API layer:** server routes for campus search and Mapbox directions under `src/app/api/`.
-
-```text
-src/app/
-  api/directions/route.ts
-  api/search/route.ts
-src/components/
-  MapComponent.jsx
-  SearchBar.tsx
-  DataMethodologyPanel.tsx
-src/data/
-  dining_halls.geojson
-  lecture_halls.geojson
-  parking.geojson
-  study_halls.geojson
-```
-
-## Security and Privacy
-
-This repo has been cleaned up for public presentation:
-
-- No committed API keys or secret `.env` files.
-- Public Mapbox configuration is read from `NEXT_PUBLIC_*` variables; server routes can use server-only `MAPBOX_TOKEN`.
-- API routes validate request bodies before calling external services.
-- Search and directions routes include lightweight request throttling.
-- Directions are bounded to the RPI campus area to reduce accidental token abuse.
-- Directions requests do not log full Mapbox URLs or access tokens.
-- Popup HTML escapes GeoJSON properties before rendering.
-- Security headers disable framing, MIME sniffing, and unnecessary browser permissions.
-
-See [SECURITY.md](SECURITY.md) for the public security posture and reporting note.
-
-## Quick Start
-
-```bash
-cp .env.example .env.local
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open [localhost:3000](http://localhost:3000). Try these searches or follow a place link directly.
 
-Required environment variables:
+| Look for | What to try |
+| --- | --- |
+| `DCC` | Compare [lecture halls](http://localhost:3000/#dcc) and [study areas](http://localhost:3000/#dcc-study) in the same building. |
+| `silent study` | Open [Folsom Library](http://localhost:3000/#folsom), check listed hours and save the pin. |
+| `visitor parking` | Compare permit requirements, copy a link or open the destination in Google Maps. |
 
-- `NEXT_PUBLIC_MAPBOX_TOKEN`: public Mapbox token for browser map rendering.
-- `NEXT_PUBLIC_MAPBOX_STYLE_URL`: Mapbox style URL.
-- `NEXT_PUBLIC_CAMPUS_CENTER_LNG` / `NEXT_PUBLIC_CAMPUS_CENTER_LAT`: default map center.
-- `MAPBOX_TOKEN`: optional server-side Mapbox token for directions.
-- `OPENAI_API_KEY`: optional server-side key for AI-backed campus search. Without it, exact local dataset matches still work.
+Press **/** to search and **Esc** to return. Select a numbered marker to explore nearby places. **Near me** uses one location reading to sort by straight-line distance. Saved places stay in this browser.
 
-## Validation
+This independent guide covers a subset of campus. Check current schedules, parking signs and entrances before travelling. The [data notes](docs/map-data.md) document three pin corrections and an approximate parking area.
 
-```bash
-npm run type-check
-npm run lint
-npm run build
-npm audit --audit-level=moderate
+## How it works
+
+- Four [GeoJSON collections](src/data) feed the [shared index](src/lib/campus.ts). Names, abbreviations, departments and amenities are searchable locally.
+- [Leaflet](src/components/Map.tsx) renders the bundled campus illustration with pan, zoom, grouped markers and a distance scale. The default view makes no external requests.
+- [API routes](src/app/api) support optional directions and suggestions. The assistant selects a directory ID. Only local records supply descriptions and coordinates.
+
+## Optional connections
+
+Copy `.env.example` to `.env.local` and fill only the settings you need. Restart the dev server after changes. Public settings are embedded at build time.
+
+| Setting | Used when |
+| --- | --- |
+| `MAPBOX_TOKEN` | **Get route** sends a starting point, destination and travel mode to Mapbox. Use a campus place or your location. |
+| `NEXT_PUBLIC_MAPBOX_TOKEN` and optional `NEXT_PUBLIC_MAPBOX_STYLE_URL` | **Mapbox** loads a live map layer. Use a public browser token. It also serves as the routing fallback if the server token is absent. |
+| `NEXT_PUBLIC_CAMPUS_CENTER_LNG` and `NEXT_PUBLIC_CAMPUS_CENTER_LAT` | Adjust the desktop map center within the extract. |
+| `OPENAI_API_KEY` and optional `OPENAI_MODEL` | **Ask OpenAI** sends an unmatched query and directory context for a suggestion. The default model is `gpt-4o-mini`. |
+
+## Verify
+
+```sh
+npm run check
+npx playwright install chromium
+npm run test:e2e
 ```
 
-## Limitations
+The first command runs TypeScript, ESLint, unit and API tests, then a production build. Playwright uses that build on local ports 4212 and 4213. It exercises desktop and mobile layouts, accessibility, keyboard navigation, saved places, location handling and mocked provider responses.
 
-- RPInSight is not an official RPI service.
-- The dataset is curated for a product demo, not exhaustive campus operations.
-- Directions depend on Mapbox coverage and the provided style/token configuration.
-- AI search should be treated as campus assistance, not authoritative emergency or accessibility guidance.
-
-## Portfolio Context
-
-Recommended submission hierarchy:
-
-1. Main portfolio page: <https://tazeemm.com/qgis-portfolio>
-2. Flagship QGIS asset package: <https://github.com/Taz33m/qgis-ai-geospatial-assets>
-3. Companion evaluator toolkit: <https://github.com/Taz33m/gis-ai-evaluation-lab>
-4. Supporting geospatial product: this repo.
+[Security notes](SECURITY.md) · [Related QGIS portfolio](https://github.com/Taz33m/qgis-ai-geospatial-assets)
