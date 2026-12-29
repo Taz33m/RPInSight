@@ -56,9 +56,14 @@ function fit(map: L.Map, items: Place[]) {
 }
 
 function showRoute(map: L.Map, route: Route) {
+  const { x, y } = map.getSize()
+  // Keep the route inside the map even while the sheet is being dragged.
+  // Leave space for the zoom buttons on the narrowest phones.
+  const vertical = Math.min(56, Math.floor(y / 4))
+  const shift = x < 350 ? 10 : 0
   map.fitBounds(L.latLngBounds(route.geometry.coordinates.map(latLng)), {
-    paddingTopLeft: [46, 56],
-    paddingBottomRight: [68, 56],
+    paddingTopLeft: [46 - shift, vertical],
+    paddingBottomRight: [68 + shift, vertical],
     maxZoom: 18,
     animate: false,
   })

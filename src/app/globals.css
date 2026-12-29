@@ -290,6 +290,7 @@ dialog p a { display:inline; text-decoration:underline; }
 @media (max-width:799px) and (min-height:531px) {
   .workspace aside {border-radius:20px 20px 0 0;background:white;box-shadow:0 -2px 14px #30211f1a}
   .workspace.peek aside {height:22%}
+  .walking aside {min-height:0;max-height:calc(100% - 184px)}
   .resize {width:100%;height:26px;touch-action:none;user-select:none;cursor:grab}
   .resize:active {cursor:grabbing}
   .resize span {width:38px;height:5px;border-radius:5px;background:#c4c5cb}

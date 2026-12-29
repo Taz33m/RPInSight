@@ -107,3 +107,21 @@ test('narrow map keeps walk labels clear of controls, attribution and both endpo
     expect(overlaps).toBe(false)
   }
 })
+
+test('a short phone keeps endpoints visible with the sheet expanded and on long detours', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/#walk?from=folsom&to=blitman&avoid=1')
+  await expect(page.locator('.walk-path')).toBeVisible()
+  await page.locator('.resize').click()
+  await expect(page.locator('.workspace')).toHaveClass(/expanded/)
+  for (const marker of await page.locator('.walk-marker .walk-letter').all()) {
+    await expect(marker).toBeInViewport({ ratio: 1 })
+  }
+  await page.locator('.resize').click()
+  await page.getByLabel('Walk from').selectOption('blitman')
+  await page.getByLabel('Walk to').selectOption('ecav')
+  await expect(page.locator('.walk-marker .to')).toBeInViewport({ ratio: 1 })
+  const button = (await page.locator('.map-buttons').boundingBox())!
+  const endpoint = (await page.locator('.walk-marker .to').boundingBox())!
+  expect(endpoint.x + endpoint.width).toBeLessThan(button.x - 4)
+})
