@@ -7,7 +7,7 @@ import { places, titles, type Place } from '@/lib/campus'
 import { MAPBOX_ACCESS_TOKEN } from '@/lib/mapbox-config'
 import { placeLabels, walkLabel, type Group } from '@/lib/labels'
 import atlas from '@/data/atlas.json'
-import type { Plan } from '@/lib/plan'
+import { walkPlaces, type Plan } from '@/lib/plan'
 import type { Point, Route } from '@/lib/geo'
 import { PlaceIcon } from './PlaceIcon'
 
@@ -31,6 +31,7 @@ type MapProps = {
   locate: () => void
   locating: boolean
   route?: Route
+  calendar?: boolean
   plan?: Plan
   stairs?: Point[][]
   highlight?: string
@@ -48,7 +49,7 @@ function fit(map: L.Map, items: Place[]) {
   if (!items.length) return map.setView(center, 16, { animate: false })
   map.fitBounds(L.latLngBounds(items.map((p) => latLng(p.coordinates))), {
     paddingTopLeft: [40, 64],
-    paddingBottomRight: [68, 44],
+    paddingBottomRight: compact() ? [80, 44] : [68, 44],
     maxZoom: 17.5,
     animate: false,
   })
@@ -96,11 +97,13 @@ export default function Map({
   notify,
   route,
   plan,
+  calendar,
   stairs,
 }: MapProps) {
   const node = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<L.Map>()
-  const [live, setLive] = useState(false)
+  const [mapbox, setLive] = useState(false)
+  const live = mapbox && !calendar
   const [popup, setPopup] = useState<Group>()
   const [preview, setPreview] = useState<Place>()
   const [zoom, setZoom] = useState(16.5)
@@ -203,7 +206,7 @@ export default function Map({
     else if (filtered)
       fit(
         map,
-        places.filter((p) => resultIds.split('/').includes(p.id)),
+        walkPlaces.filter((p) => resultIds.split('/').includes(p.id)),
       )
     else if (position) map.setView(latLng(position), 16.5, { animate: false })
     else overview(map)
@@ -216,7 +219,7 @@ export default function Map({
     ...(MAPBOX_ACCESS_TOKEN ? [{ x: 0, y: 0, width: 105, height: 50 }] : []),
     { x: 0, y: size.y - 37, width: 120, height: 37 },
     { x: size.x - 160, y: size.y - 20, width: 160, height: 20 },
-    { x: size.x - 48, y: 0, width: 48, height: plan ? 120 : 210 },
+    { x: size.x - 51, y: 0, width: 51, height: plan ? 130 : 218 },
   ]
   const endpoints =
     map && path
@@ -296,11 +299,11 @@ export default function Map({
                 </span>
               )
             })}
-          {path &&
+          {(path || calendar) &&
             !live &&
             zoom >= 16 &&
             atlas.landmarks.map((building) => {
-              if (building.source === plan.from?.source || building.source === plan.to?.source) return null
+              if (building.source === plan?.from?.source || building.source === plan?.to?.source) return null
               const { x, y } = map.latLngToContainerPoint([building.lat, building.lng])
               const width = building.name.length * 6.5 + 20
               const box = { x: x - width / 2, y: y - 16, width, height: 32 }
@@ -434,7 +437,7 @@ export default function Map({
             </div>
           )}
           <div className="map-actions">
-            {process.env.NEXT_PUBLIC_RPINSIGHT_PAGES !== '1' && MAPBOX_ACCESS_TOKEN && (
+            {process.env.NEXT_PUBLIC_RPINSIGHT_PAGES !== '1' && !calendar && MAPBOX_ACCESS_TOKEN && (
               <button className="control" onClick={() => setLive(!live)}>
                 <Layers size={16} />
                 {live ? 'Campus' : 'Mapbox'}
@@ -464,7 +467,7 @@ export default function Map({
               </svg>
             </button>
           </div>
-          {!plan && (
+          {!plan && !calendar && (
             <div className="map-buttons map-location">
               <button
                 aria-label={position ? 'Remove map location' : 'Near me'}

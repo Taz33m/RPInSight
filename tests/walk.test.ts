@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import paths from '../src/data/paths.json'
-import { places } from '../src/lib/campus'
+import { walkPlaces as places } from '../src/lib/plan'
 import { isPoint, isRoute, meters, nearCampus, type Point } from '../src/lib/geo'
 import { createWalk, walk } from '../src/lib/walk'
 

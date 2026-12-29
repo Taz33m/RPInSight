@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildGraph } from '../scripts/walk-graph.mjs'
+import { buildGraph, verifyClassrooms } from '../scripts/walk-graph.mjs'
 import atlas from '../src/data/atlas.json'
+import classrooms from '../src/data/classrooms.json'
 import paths from '../src/data/paths.json'
 import { places } from '../src/lib/campus'
 import { inRing, meters, type Point } from '../src/lib/geo'
@@ -60,6 +61,34 @@ test('equal coordinates on different OSM nodes and gaps beyond the clip never cr
   const outside = way(12, [2, 5, 4])
   outside.geometry[1].lat = 42.75
   assert.throws(() => buildGraph({ osm3s, elements: [a, b, outside] }, stops), /disconnected.*dcc/)
+})
+
+test('classroom pins require the named building and a point inside its footprint', () => {
+  const wing = {
+    type: 'way',
+    id: 12,
+    tags: { building: 'university', name: 'Hall' },
+    geometry: [
+      [0, 0], [3, 0], [3, 1], [1, 1], [1, 3], [0, 3], [0, 0],
+    ].map(([lon, lat]) => ({ lon, lat })),
+  }
+  const hall = { id: 'hall', name: 'Hall', coordinates: [0.5, 2], source: 'way/12' }
+  verifyClassrooms([wing], [hall])
+  assert.throws(() => verifyClassrooms([wing], [{ ...hall, coordinates: [1.5, 1.5] }]), /pin for hall/)
+  assert.throws(() => verifyClassrooms([wing], [{ ...hall, name: 'Other' }]), /building for hall/)
+  assert.throws(() => verifyClassrooms([], [hall]), /building for hall/)
+})
+
+test('additional classroom anchors stay close to their reviewed building pins', () => {
+  const directory = new Set(places.map((place) => place.id))
+  for (const { id, source, coordinates } of classrooms) {
+    assert.ok(!directory.has(id))
+    assert.match(source, /^way\/[1-9]\d*$/)
+    const anchor = paths.nodes[paths.anchors[id as keyof typeof paths.anchors]] as Point
+    assert.ok(meters(coordinates as Point, anchor) < (id === 'asrc' ? 47 : 32), id)
+    const label = atlas.landmarks.find((item) => item.source === source)
+    if (label) assert.ok(meters(coordinates as Point, [label.lng, label.lat]) < 1, id)
+  }
 })
 
 // Measure to the edge between vertices, including long straight sides of lots.

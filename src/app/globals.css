@@ -206,47 +206,138 @@ dialog p a { display:inline; text-decoration:underline; }
 }
 @media (prefers-reduced-motion:reduce) { * {transition:none!important} }
 
-/* The walk planner uses the same sidebar, with room for both route choices. */
-.plan-walk {width:100%; margin-top:12px}
-.walking .search-bar {display:none}
-.walking .identity {flex-direction:row; align-items:center; justify-content:center; gap:20px}
-.walking .identity button {margin:0; width:76px; height:76px}
-.walking .identity .brand img {width:100%}
-.planner h1 {display:flex; gap:8px; align-items:center; margin:4px 0 16px}
-.planner h1:focus {outline:none}
-.walk-fields {display:grid; grid-template-columns:minmax(0,1fr) 38px; align-items:center; gap:8px}
-.walk-fields label {display:flex; gap:10px; align-items:center}
-.walk-fields select {flex:1; font-size:14px; font-weight:600; color:#302c2c; border-color:#d1d5db}
-.walk-fields .swap {grid-column:2; grid-row:1 / span 2}
-.walk-letter {display:grid; place-items:center; background:#35383f; color:white; border-radius:50%; width:24px; height:24px; font-weight:700; font-size:13px}
-.walk-letter.to {background:#a41129}
-.walk-start {font-size:14px; color:#414752; margin-top:20px}
-.walk-start button,.share-walk,.planner input {width:100%; margin-top:16px}
-.walk-options {display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:18px 0 14px}
-.walk-options button {display:flex; flex-direction:column; align-items:start; border:1px solid #d1d5db; background:white; border-radius:8px; text-align:left; color:#414752; padding:10px 12px; font-size:13px; font-weight:600}
-.walk-options button:hover {border-color:var(--red)}
-.walk-options button[aria-pressed=true] {background:#fff5f5; color:var(--wine); border-color:var(--red); box-shadow:inset 0 0 0 1px var(--red)}
-.walk-options strong {display:block; font-size:24px; margin:3px 0 0; letter-spacing:-.6px; line-height:1.2}
-.walk-options .no-walk {font-size:15px; letter-spacing:0; margin-top:7px}
-.walk-options span {font-size:12px; font-weight:500}
-.walk-break {display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:13px; font-weight:500; color:#30343a}
-.walk-margin {margin:12px 0 8px; font-size:16px; font-weight:700; color:#18583e}
-.walk-margin[data-over=true] {color:var(--wine)}
-.walk-margin span {font-size:13px; font-weight:500; color:#393132}
-.walk-note {font-size:13px; color:#4b5563; line-height:1.5; margin-top:8px}
 .walk-key {display:flex; align-items:center; gap:7px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:13px; font-weight:600; color:#393132}
 .walk-key i {width:24px; height:7px; border:1px solid #762900; background:repeating-linear-gradient(90deg,#ffb939 0 3px,#762900 3px 7px)}
 .walk-marker {pointer-events:none; position:absolute; inset:0; z-index:3}
 .walk-marker span {position:absolute; transform:translate(-50%,-50%); border:2px solid white; box-shadow:0 1px 5px #23191755}
 .walk-marker .walk-letter {width:29px; height:29px}
 .walk-label {background:#fff; padding:1px 6px; font-size:12px; color:#281c20; font-weight:700; white-space:nowrap; border-radius:5px}
-@media (max-width:799px) {
-  .walking .sidebar {position:relative}
-  .walking .identity {position:absolute; right:14px; top:31px; gap:2px}
-  .walking .identity button {width:42px; height:42px}
-  .planner h1 {margin-bottom:12px}
-  .walk-options {margin:12px 0}
-  .walk-options button {padding:7px 10px}
-  .walk-fields select {font-size:16px}
-}
 .landmark {transform:translate(-50%,-50%); color:#635853; font-weight:600}
+.walk-letter {display:grid; place-items:center; background:#35383f; color:white; border-radius:50%; width:24px; height:24px; font-weight:700; font-size:13px}
+.walk-letter.to {background:#a41129}
+
+/* The directory and walk views share a compact set of map controls. */
+.walk-launch {display:grid;grid-template-columns:1.15fr 1fr;gap:8px;margin-top:12px}
+.walk-launch button,.plan-walk,.share-walk,.schedule-empty button {height:44px; border-radius:11px;font-size:14px;font-weight:600;gap:7px}
+.walking .search-bar {display:none}
+.walking .identity {flex-direction:row;align-items:center;justify-content:center;gap:20px}
+.walking .identity button {margin:0;width:68px;height:68px}
+.walking .identity .brand img {width:100%}
+.walking .planner {font-family:-apple-system,BlinkMacSystemFont,'Inter Variable',sans-serif}
+.planner-bar {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:52px;margin:4px 0 7px}
+.planner-bar h1 {color:#1e2026;font-size:18px;letter-spacing:-.35px}
+.planner-bar h1:focus {outline:none}
+.planner-bar button {display:flex;align-items:center;min-height:44px;color:#a11125;font-weight:600;font-size:15px;justify-self:end}
+.planner-bar button:first-child {justify-self:start;margin-left:-6px}
+.planner-bar button:hover,.clear-schedule:hover {text-decoration:underline}
+.walk-fields {display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:0 8px;background:#f1f2f5;border-radius:15px;padding:0 6px 0 12px}
+.walk-fields label {display:flex;gap:9px;align-items:center}
+.walk-fields label+label {border-top:1px solid #dcdde1}
+.walk-fields select {flex:1;height:50px;font-size:15px;font-weight:550;padding:0 3px;background:transparent;color:#23252b;border:0}
+.walk-fields .swap {grid-column:2;grid-row:1 / span 2;width:42px;height:42px;border-radius:50%;border:0;box-shadow:0 1px 4px #0002}
+.walk-start {font-size:14px; color:#414752;margin-top:20px}
+.walk-start button,.share-walk,.planner input,.plan-walk {width:100%;margin-top:16px}
+.walk-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#eeeef1;padding:4px;border-radius:15px;margin:16px 0 6px}
+.walk-options button {display:grid;align-content:center;justify-items:center;gap:2px;border-radius:12px;padding:8px 0;color:#464951;font-size:13px;font-weight:600}
+.walk-options button:hover {background:#ffffff70}
+.walk-options button[aria-pressed=true] {background:white;color:#9d1427;box-shadow:0 1px 5px #0002,0 0 0 1px #00000005}
+.walk-options strong {font-size:23px;letter-spacing:-.7px;line-height:1.25}
+.walk-options .no-walk {font-size:14px;letter-spacing:0}
+.walk-options span {font-size:13px;font-weight:500}
+.walk-break {display:flex;align-items:center;justify-content:space-between;min-height:52px;font-size:14px;font-weight:500;color:#30343a}
+.walk-break select {height:44px;color:#971124;background:transparent;border:0;font-weight:600;font-size:15px}
+.walk-margin {font-size:18px;font-weight:700;color:#156044}
+.walk-margin[data-over=true] {color:var(--wine)}
+.walk-margin span {font-size:14px;font-weight:500;color:#393132}
+.walk-note {font-size:13px;color:#4b5563;line-height:1.5;margin-top:8px}
+.walk-note a,.schedule-empty a {color:var(--wine);text-decoration:underline}
+
+/* Schedule timeline. The letters match the path endpoints on the map. */
+.schedule-controls {display:flex;align-items:center;justify-content:space-between;background:#f1f2f5;border-radius:13px}
+.schedule-controls button {display:grid;place-items:center;width:44px;height:44px;color:#941127}
+.class-date {position:relative;flex:1;min-width:0}
+.class-date span {display:flex;justify-content:center;gap:4px;align-items:center;white-space:nowrap;color:#20232a;font-weight:600;font-size:15px;min-height:44px}
+.class-date select {width:100%;height:100%;position:absolute;inset:0;opacity:0;font-size:16px}
+.class-date:focus-within {outline:2px solid var(--red);border-radius:6px}
+.schedule-settings,.schedule-settings label {display:flex;align-items:center;justify-content:space-between;min-height:48px}
+.schedule-settings {font-size:13px;font-weight:500;color:#575d69}
+.schedule-settings label {gap:8px;font-size:14px;color:#20232a;cursor:pointer}
+.schedule-settings input {appearance:none;cursor:pointer;width:42px;height:25px;margin:0;padding:2px;border-radius:16px;background:#868991;transition:background .15s}
+.schedule-settings input::after {content:"";display:block;width:21px;height:21px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.schedule-settings input:checked {background:#a41129}
+.schedule-settings input:checked::after {transform:translateX(17px)}
+.agenda {padding-left:13px;margin-top:6px}
+.agenda li {border-left:2px solid #d9dbe0;padding-left:21px}
+.agenda li:last-child {border-color:transparent}
+.meeting {display:grid;position:relative;gap:2px;line-height:1.32;overflow-wrap:anywhere}
+.meeting span {font-size:13px;color:#575d69}
+.meeting .meeting-dot {display:grid;place-items:center;position:absolute;top:-2px;left:-34px;width:24px;height:24px;font-weight:650;color:white;background:#35383f;border-radius:50%;box-shadow:0 0 0 3px white}
+.meeting .meeting-dot[data-end=true] {background:#a41129}
+.meeting .meeting-dot:empty {background:white;box-shadow:inset 0 0 0 3px #9195a0;transform:scale(.55)}
+.meeting span:nth-child(2) {font-weight:600;color:#555861;font-variant-numeric:tabular-nums}
+.meeting strong {text-wrap:balance;font-size:15px;font-weight:600;color:#20232a;letter-spacing:-.12px}
+.transfer {display:flex;align-items:center;gap:9px;width:100%;margin:11px 0;background:#f1f2f5;border-radius:12px;padding:9px 11px;text-align:left;color:#414751;min-height:54px}
+.transfer[aria-pressed=true] {background:#fcecee;color:#98152b;box-shadow:inset 0 0 0 1px #f2ccd1}
+.transfer:hover {filter:brightness(.975)}
+.transfer > span {flex:1;display:grid;gap:1px}
+.transfer span span {font-size:12px;color:#545860}
+.transfer strong {font-size:14px;font-weight:650;line-height:1.3;color:#155639}
+.transfer[data-over=true] strong {color:#941127}
+.clear-schedule {display:block;min-height:44px;color:var(--red);font-size:14px;font-weight:500}
+.import-note {margin-top:0}
+.schedule-empty {margin:18px 0;font-size:15px;line-height:1.5}
+.schedule-empty button {display:flex;width:100%;margin-top:12px}
+@media (max-width:799px) and (min-height:531px) {
+  .workspace aside {border-radius:20px 20px 0 0;background:white;box-shadow:0 -2px 14px #30211f1a}
+  .workspace.peek aside {height:22%}
+  .resize {width:100%;height:26px;touch-action:none;user-select:none;cursor:grab}
+  .resize:active {cursor:grabbing}
+  .resize span {width:38px;height:5px;border-radius:5px;background:#c4c5cb}
+  .resize:focus-visible {outline-offset:-5px;border-radius:12px}
+  .sidebar {padding:0 16px max(20px,env(safe-area-inset-bottom))}
+  .walking .identity {display:none}
+  .planner-bar {height:44px;margin:-4px 0 8px}
+  .search-bar textarea,.search-submit {border-radius:12px;min-height:44px}
+  .campus-links button,.detail-nav button {min-height:44px;font-size:13px}
+  .campus-links {margin:4px 0}
+  .walk-launch {margin:2px 0 8px}
+  .walk-fields select {font-size:16px;height:46px}
+  .walk-options {margin-top:12px}
+  .transfer {margin:8px 0;padding:7px 10px}
+  .agenda {margin-top:4px}
+  .map-buttons button {width:39px;height:39px}
+  .map-location {top:137px}
+  .walking+footer {display:none}
+}
+@media (max-width:355px) {
+  .planner-bar h1 {font-size:16px}
+  .class-date span {font-size:13px}
+  .schedule-settings label,.schedule-settings {font-size:12px}
+  .transfer {gap:6px;padding:7px}
+  .transfer strong {font-size:13px}
+}
+@media (forced-colors:active) {
+  .schedule-settings input {appearance:auto}
+  .schedule-settings input::after {display:none}
+}
+.planner-bar {position:sticky;top:0;z-index:2;background:#fffffff5;backdrop-filter:blur(10px)}
+.planner :is(button,select,input) {scroll-margin-top:58px}
+.transfer[data-ready=false][data-over=false] strong {color:#4b5563}
+.shortcuts {background:#f3f4f6;border-radius:14px;padding:0 12px;margin-top:6px}
+.shortcuts button,.map-data summary {display:flex;width:100%;align-items:center;gap:10px;min-height:46px;font-size:14px;font-weight:550;letter-spacing:-.15px;color:#23252b}
+.shortcuts svg {color:#9f152a}
+.shortcuts svg:last-child,.map-data summary svg:last-child {margin-left:auto}
+.shortcuts button+button {border-top:1px solid #dee0e4}
+.shortcuts button:hover,.map-data summary:hover {color:#9f152a}
+.map-data {color:var(--gray);font-size:13px;margin:6px 0}
+.map-data summary {font-size:13px;color:#565963;cursor:pointer;list-style:none;padding:0 10px}
+.map-data summary::-webkit-details-marker {display:none}
+.map-data[open] summary svg:last-child {transform:rotate(180deg)}
+.map-data p {margin:0 10px 10px}
+.map-data a {display:inline-flex;align-items:center;gap:6px;color:var(--wine);margin:0 10px;font-weight:600}
+@media (max-width:799px) and (min-height:531px) {
+  .workspace.peek .identity {display:none}
+  .workspace.peek .search-bar {margin-top:0}
+  .workspace.normal .identity button {width:74px;height:74px}
+  .workspace.normal.walking .planner-bar {background:white}
+}

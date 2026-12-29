@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { places } from '../src/lib/campus'
+import { walkPlaces as places } from '../src/lib/plan'
 import { meters } from '../src/lib/geo'
 import { walk, WALK_METERS_PER_SECOND } from '../src/lib/walk'
 

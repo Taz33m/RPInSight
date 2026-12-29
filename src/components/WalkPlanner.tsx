@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpDown, Check, Copy, Footprints } from 'lucide-react'
-import { categories, places, titles } from '@/lib/campus'
-import { breaks, readPlan, type Plan } from '@/lib/plan'
+import { useEffect, useState } from 'react'
+import { ArrowRight, ArrowUpDown, Check, Copy } from 'lucide-react'
+import PlannerBar from './PlannerBar'
+import { categories, titles } from '@/lib/campus'
+import { breaks, readPlan, walkPlaces as places, type Plan } from '@/lib/plan'
 import { WALK_METERS_PER_SECOND, type WalkResult } from '@/lib/walk'
 
 type Props = {
@@ -58,14 +59,10 @@ function Estimate({ result, minutes }: { result: WalkResult; minutes: number }) 
 }
 
 export default function WalkPlanner({ plan, change, close, shortest, avoiding }: Props) {
-  const heading = useRef<HTMLHeadingElement>(null)
   const [copied, setCopied] = useState(false)
   const [manual, setManual] = useState('')
   const { from, to, avoid, minutes } = plan
   const current = avoid ? avoiding : shortest
-  useEffect(() => {
-    heading.current?.focus({ preventScroll: true })
-  }, [])
   useEffect(() => {
     setManual('')
     setCopied(false)
@@ -88,15 +85,13 @@ export default function WalkPlanner({ plan, change, close, shortest, avoiding }:
 
   return (
     <article className="planner">
-      <div className="detail-nav">
-        <button onClick={close}>
-          <ArrowLeft size={16} /> Back to places
-        </button>
-        {(from || to) && <button onClick={() => change({ minutes, avoid: false })}>Clear walk</button>}
-      </div>
-      <h1 ref={heading} tabIndex={-1}>
-        <Footprints size={21} /> Plan a walk
-      </h1>
+      <PlannerBar title="Plan a walk" close={close}>
+        {(from || to) && (
+          <button aria-label="Clear walk" onClick={() => change({ minutes, avoid: false })}>
+            Clear
+          </button>
+        )}
+      </PlannerBar>
       <div className="walk-fields">
         {(['from', 'to'] as const).map((key) => (
           <label key={key}>

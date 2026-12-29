@@ -61,7 +61,9 @@ try {
   await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', site.pathname + 'favicon.ico')
   const interLoaded = await page.evaluate(async () => {
     await document.fonts.ready
-    return Array.from(document.fonts).some((font) => font.family.includes('Inter') && font.status === 'loaded')
+    return Array.from(document.fonts).some(
+      (font) => font.family.includes('Inter') && font.status === 'loaded',
+    )
   })
   expect(interLoaded).toBe(true)
 
@@ -93,6 +95,14 @@ try {
   await expect(page.locator('.walk-path').first()).toBeVisible()
   await expect(page.locator('.walk-marker')).toHaveCount(2)
   await expect(page.getByText(/OpenAI|Mapbox/)).toHaveCount(0)
+  await page.goto(site.href + '#quacs')
+  await expect(page.locator('.transfer').first()).toContainText('5 min over')
+  await page.locator('.transfer').last().click()
+  await expect(page.locator('.walk-key')).toContainText('156 m')
+  await page.getByRole('checkbox', { name: 'Avoid stairs' }).check()
+  await expect(page.locator('.walk-key')).toContainText('158 m')
+  await page.getByRole('button', { name: 'Clear schedule' }).click()
+  await expect(page.locator('.walk-path')).toHaveCount(0)
   expect(errors).toEqual([])
   console.log(`Passed ${live ? site.href : 'offline export under ' + site.pathname}`)
 } finally {

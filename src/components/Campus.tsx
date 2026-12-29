@@ -12,9 +12,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUpRight,
   Bookmark,
-  ChevronDown,
+  CalendarDays,
   ChevronRight,
-  ChevronUp,
   Footprints,
   Info,
   Layers,
@@ -36,8 +35,11 @@ import { distanceText, meters, type Point, type Route } from '@/lib/geo'
 import atlas from '@/data/atlas.json'
 import { PlaceIcon } from './PlaceIcon'
 import Details from './Details'
+import SheetHandle, { type Height } from './SheetHandle'
 import WalkPlanner from './WalkPlanner'
-import { planHash, readPlan, type Plan } from '@/lib/plan'
+import Quacs, { emptySchedule } from './Quacs'
+import { transfers, type Schedule } from '@/lib/schedule'
+import { planHash, readPlan, walkPlaces, type Plan } from '@/lib/plan'
 import { walk } from '@/lib/walk'
 
 const Map = dynamic(() => import('./Map'), {
@@ -65,7 +67,10 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
   const [highlight, setHighlight] = useState<string>()
   const [saved, setSaved] = useState<string[]>([])
   const [onlySaved, setOnlySaved] = useState(false)
-  const [expanded, setExpanded] = useState(false)
+  const [height, setHeight] = useState<Height>('normal')
+  function setExpanded(value: boolean) {
+    setHeight(value ? 'expanded' : 'normal')
+  }
   const [position, setPosition] = useState<Point>()
   const [locating, setLocating] = useState(false)
   const [notice, setNotice] = useState('')
@@ -74,12 +79,16 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
   const [plan, setPlan] = useState<Plan>()
   const from = plan?.from
   const to = plan?.to
-  const walking = Boolean(plan)
+  const [schedule, setSchedule] = useState<Schedule>()
+  const meetings = schedule?.days[schedule.day]?.meetings
+  const legs = useMemo(() => transfers(meetings ?? [], Boolean(schedule?.avoid)), [meetings, schedule?.avoid])
+  const transfer = schedule && legs[schedule.active]
+  const walking = Boolean(plan || schedule)
   const [shortest, avoiding] = useMemo(
     () => (from && to ? [walk(from, to), walk(from, to, true)] : []),
     [from, to],
   )
-  const chosen = plan?.avoid ? avoiding : shortest
+  const chosen = schedule ? transfer?.result : plan?.avoid ? avoiding : shortest
   const dialog = useRef<HTMLDialogElement>(null)
   const search = useRef<HTMLTextAreaElement>(null)
   const pending = useRef<AbortController>()
@@ -88,6 +97,7 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
   const prevFocus = useRef<HTMLElement | null>(null)
   const results = searchPlaces(query, category, position).filter((p) => !onlySaved || saved.includes(p.id))
 
+  const shortcuts = (saved.length ? saved : ['folsom', 'dcc', 'union']).slice(0, 3)
   const home = !browsing && !onlySaved && !query.trim() && !category
   const expression =
     selected || chosen?.status === 'ok'
@@ -128,8 +138,10 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
   function close(restoreFocus = true) {
     if (window.location.hash) {
       history.pushState(null, '', location.pathname + location.search)
+      setHeight('normal')
       setSelected(undefined)
       setPlan(undefined)
+      setSchedule(undefined)
       setRoute(undefined)
       setHighlight(undefined)
       if (restoreFocus)
@@ -145,10 +157,12 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
     const readHash = () => {
       const walkPlan = readPlan(location.hash)
       setPlan(walkPlan)
+      const calendar = location.hash === '#quacs'
+      setSchedule(calendar ? emptySchedule : undefined)
       setSelected(places.find((p) => p.id === location.hash.slice(1)))
       setRoute(undefined)
       setHighlight(undefined)
-      setExpanded(!walkPlan && Boolean(location.hash) && window.innerHeight < 680)
+      setExpanded(!walkPlan && !calendar && Boolean(location.hash) && window.innerHeight < 680)
       setNotice('')
     }
     readHash()
@@ -309,26 +323,19 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
   }
 
   function focusSearch() {
-    if (plan) flushSync(() => close(false))
+    if (walking) flushSync(() => close(false))
     search.current?.focus()
     search.current?.select()
   }
 
   return (
     <main>
-      <div className={'workspace' + (expanded ? ' expanded' : '') + (walking ? ' walking' : '')}>
+      <div className={'workspace ' + height + (walking ? ' walking' : '')}>
         <aside
           aria-label="Campus directory"
           className="bg-gradient-to-b from-white to-gray-50 shadow-lg z-10"
         >
-          <button
-            className="resize"
-            aria-label={expanded ? 'Show more map' : 'Show more places'}
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
-          >
-            {expanded ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
-          </button>
+          <SheetHandle height={height} change={setHeight} />
           <div className="sidebar" ref={sidebar}>
             <div className="identity flex flex-col items-center justify-start">
               <button className="brand mb-4" aria-label="RPInSight home" onClick={() => reset(false, false)}>
@@ -355,6 +362,9 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
                 <Textarea
                   ref={search}
                   aria-label="Search campus"
+                  onFocus={() => {
+                    if (height === 'peek') setHeight('normal')
+                  }}
                   value={query}
                   maxLength={240}
                   placeholder="Find any campus location..."
@@ -417,6 +427,7 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
                 </button>
               </div>
             )}
+            {schedule && <Quacs schedule={schedule} change={setSchedule} legs={legs} close={close} />}
             {plan && (
               <WalkPlanner
                 plan={plan}
@@ -442,14 +453,24 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
                 route={route}
               />
             )}
-            <div className="directory" hidden={Boolean(selected || plan)}>
+            <div className="directory" hidden={Boolean(selected || walking)}>
               <h1 className="sr-only">{onlySaved ? 'Saved places' : 'RPInSight campus map'}</h1>
               {home && (
                 <>
-                  <button className="control primary plan-walk" onClick={() => openWalk()}>
-                    <Footprints size={17} /> Plan a walk
-                  </button>
-                  <DataMethodologyPanel />
+                  <div className="walk-launch">
+                    <button className="control primary" onClick={() => openWalk()}>
+                      <Footprints size={17} /> Plan a walk
+                    </button>
+                    <button
+                      className="control"
+                      onClick={() => {
+                        prevFocus.current = document.activeElement as HTMLElement
+                        location.hash = 'quacs'
+                      }}
+                    >
+                      <CalendarDays size={16} /> QuACS
+                    </button>
+                  </div>
                 </>
               )}
               <nav aria-label="Campus views" className="campus-links">
@@ -475,6 +496,31 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
                   Map guide
                 </button>
               </nav>
+              {home && (
+                <>
+                  <div
+                    className="shortcuts"
+                    role="group"
+                    aria-label={saved.length ? 'Your saved places' : 'Campus shortcuts'}
+                  >
+                    {shortcuts.map((id) => {
+                      const place = places.find((p) => p.id === id)!
+                      return (
+                        <button key={id} onClick={() => select(place)}>
+                          <PlaceIcon category={place.category} size={17} />
+                          {place.short}
+                          {saved.length ? (
+                            <Bookmark size={15} fill="currentColor" />
+                          ) : (
+                            <ChevronRight size={16} />
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <DataMethodologyPanel />
+                </>
+              )}
               {!home && (
                 <>
                   <div className="finder">
@@ -562,14 +608,15 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
           </div>
         </aside>
         <Map
-          results={plan ? places : results}
+          results={schedule ? [] : plan ? walkPlaces : results}
           selected={selected}
           select={plan ? pickEndpoint : select}
           highlight={highlight}
-          plan={plan}
-          route={plan ? (chosen?.status === 'ok' ? chosen.route : undefined) : route}
+          calendar={Boolean(schedule)}
+          plan={transfer ?? plan}
+          route={walking ? (chosen?.status === 'ok' ? chosen.route : undefined) : route}
           stairs={chosen?.status === 'ok' ? chosen.stairs : undefined}
-          position={plan ? undefined : position}
+          position={walking ? undefined : position}
           locate={locate}
           locating={locating}
           filtered={walking || Boolean(query.trim() || category || onlySaved)}

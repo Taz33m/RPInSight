@@ -71,7 +71,8 @@ test('missing paths and a shared endpoint never display a previous route', async
 
 test('select endpoints on the map and clear the plan', async ({ page }) => {
   await page.goto('/#walk')
-  await page.getByRole('button', { name: 'Choose Folsom Library' }).click()
+  await page.getByRole('button', { name: /Folsom Library, VCC/ }).click()
+  await page.getByRole('button', { name: 'Folsom Library Study' }).click()
   await page.getByRole('button', { name: /Choose Student Union/ }).click()
   await expect(page.locator('.walk-path')).toBeVisible()
   await expect(page).toHaveURL(/#walk\?from=folsom&to=union&minutes=10$/)

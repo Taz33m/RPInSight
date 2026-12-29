@@ -1,5 +1,22 @@
 import { places, type Place } from './campus'
 
+import classrooms from '@/data/classrooms.json'
+import type { Point } from './geo'
+
+// Classroom-only endpoints have no dining, opening hours or parking records.
+export const walkPlaces: Place[] = [
+  ...places,
+  ...classrooms.map((room): Place => ({
+    ...room,
+    coordinates: room.coordinates as Point,
+    category: 'lecture',
+    adjusted: false,
+    approximate: false,
+    location: room.name,
+    notes: 'Classroom building',
+  })),
+]
+
 export const breaks = [5, 10, 15, 20, 30]
 export type Plan = { from?: Place; to?: Place; avoid: boolean; minutes: number }
 
@@ -8,8 +25,8 @@ export function readPlan(hash: string): Plan | undefined {
   const params = new URLSearchParams(hash.slice(6))
   const minutes = Number(params.get('minutes'))
   return {
-    from: places.find((p) => p.id === params.get('from')),
-    to: places.find((p) => p.id === params.get('to')),
+    from: walkPlaces.find((p) => p.id === params.get('from')),
+    to: walkPlaces.find((p) => p.id === params.get('to')),
     avoid: params.get('avoid') === '1',
     minutes: breaks.includes(minutes) ? minutes : 10,
   }

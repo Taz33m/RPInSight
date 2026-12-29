@@ -1,0 +1,102 @@
+[
+  {
+    "id": "science-center",
+    "name": "Jonsson-Rowland Science Center",
+    "short": "Science Center",
+    "coordinates": [
+      -73.68059,
+      42.728932
+    ],
+    "source": "way/104737331"
+  },
+  {
+    "id": "carnegie",
+    "name": "Carnegie Building",
+    "short": "Carnegie",
+    "coordinates": [
+      -73.683195,
+      42.730441
+    ],
+    "source": "way/104737407"
+  },
+  {
+    "id": "troy",
+    "name": "Troy Building",
+    "short": "Troy",
+    "coordinates": [
+      -73.680516,
+      42.731035
+    ],
+    "source": "way/104737204"
+  },
+  {
+    "id": "lally",
+    "name": "Lally Hall",
+    "short": "Lally",
+    "coordinates": [
+      -73.681904,
+      42.730062
+    ],
+    "source": "way/104737314"
+  },
+  {
+    "id": "west-hall",
+    "name": "West Hall",
+    "short": "West Hall",
+    "coordinates": [
+      -73.68311,
+      42.731698
+    ],
+    "source": "way/104737247"
+  },
+  {
+    "id": "pittsburgh",
+    "name": "Pittsburgh Building",
+    "short": "Pittsburgh",
+    "coordinates": [
+      -73.683316,
+      42.731168
+    ],
+    "source": "way/104737191"
+  },
+  {
+    "id": "ricketts",
+    "name": "Ricketts Building",
+    "short": "Ricketts",
+    "coordinates": [
+      -73.67974,
+      42.730902
+    ],
+    "source": "way/104737304"
+  },
+  {
+    "id": "amos-eaton",
+    "name": "Amos Eaton Hall",
+    "short": "Amos Eaton",
+    "coordinates": [
+      -73.68258,
+      42.730177
+    ],
+    "source": "way/104737189"
+  },
+  {
+    "id": "vcc",
+    "name": "Voorhees Computing Center",
+    "short": "VCC",
+    "coordinates": [
+      -73.681772,
+      42.729227
+    ],
+    "source": "way/104737317"
+  },
+  {
+    "id": "asrc",
+    "name": "Alumni Sports and Recreation Center",
+    "short": "ASRC",
+    "coordinates": [
+      -73.676867,
+      42.728451
+    ],
+    "source": "way/104737348"
+  }
+]

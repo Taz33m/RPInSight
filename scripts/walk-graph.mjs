@@ -2,6 +2,9 @@
 // © OpenStreetMap contributors, ODbL 1.0. See docs/walk-data.md.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { require as requireTs } from 'tsx/cjs/api'
+
+const { inRing } = requireTs('../src/lib/geo.ts', import.meta.url)
 
 // Reviewed OSM node IDs on pedestrian ways. These are path endpoints for
 // routing, not door locations. Never connect an indoor pin to a nearby way.
@@ -28,6 +31,18 @@ const stops = {
   union: 8872844999,
   walker: 12596571652,
   'west-lot': 1208042810,
+
+  // Extra teaching buildings from classrooms.json, separate from the directory.
+  'science-center': 13235616012,
+  carnegie: 12554896707,
+  troy: 12596571639,
+  lally: 8867005946,
+  'west-hall': 8866962056,
+  pittsburgh: 12554896708,
+  ricketts: 12596571636,
+  'amos-eaton': 12554896705,
+  vcc: 12745997521,
+  asrc: 1208043463,
 }
 
 const pedestrian = new Set(['footway', 'pedestrian', 'path', 'steps'])
@@ -45,6 +60,20 @@ function walkable(tags) {
 
 function inCampus({ lon, lat }) {
   return lon >= -73.688 && lon <= -73.665 && lat >= 42.726 && lat <= 42.735
+}
+
+// Check the curated pins against the original building outlines without
+// duplicating those outlines in the app or adding them to the directory.
+export function verifyClassrooms(elements, classrooms) {
+  const buildings = new Map(
+    elements.filter((w) => w.type === 'way' && w.tags.building).map((w) => ['way/' + w.id, w]),
+  )
+  for (const { id, name, coordinates, source } of classrooms) {
+    const building = buildings.get(source)
+    if (building?.tags.name?.toLowerCase() !== name.toLowerCase()) throw Error('Review building for ' + id)
+    const ring = building.geometry.map(({ lon, lat }) => [lon, lat])
+    if (!inRing(coordinates, ring)) throw Error('Review classroom pin for ' + id)
+  }
 }
 
 export function buildGraph({ osm3s, elements }, requested) {
@@ -104,7 +133,9 @@ export function buildGraph({ osm3s, elements }, requested) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const graph = buildGraph(JSON.parse(readFileSync(process.argv[2], 'utf8')), stops)
+  const data = JSON.parse(readFileSync(process.argv[2], 'utf8'))
+  verifyClassrooms(data.elements, JSON.parse(readFileSync('src/data/classrooms.json', 'utf8')))
+  const graph = buildGraph(data, stops)
   const atlas = JSON.parse(readFileSync('src/data/atlas.json', 'utf8'))
   if (graph.timestamp !== atlas.snapshot) throw Error('Regenerate the atlas from the same OSM response first')
   writeFileSync('src/data/paths.json', JSON.stringify(graph) + '\n')

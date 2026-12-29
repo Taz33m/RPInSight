@@ -11,6 +11,7 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx --ignore-pattern next-env.d.ts --ignore-pattern /out/",
     "check": "npm run type-check && npm run lint && npm test && npm run build",
+    "benchmark:quacs": "tsx --require ./tests/geojson.cjs scripts/measure-quacs.ts",
     "benchmark": "tsx --require ./tests/geojson.cjs scripts/measure-walks.ts",
     "test": "tsx --require ./tests/geojson.cjs --test tests/*.test.ts",
     "test:e2e": "playwright test",
