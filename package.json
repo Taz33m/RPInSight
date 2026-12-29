@@ -2,16 +2,19 @@
   "name": "rpinsight",
   "version": "0.1.0",
   "private": true,
-  "description": "AI-assisted RPI campus map with curated geospatial data, campus search, and Mapbox directions.",
+  "description": "RPI campus map with local walking routes, stair comparisons and searchable places.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "node scripts/export.mjs",
     "start": "next start",
     "type-check": "tsc --noEmit",
-    "lint": "eslint . --ext .js,.jsx,.ts,.tsx --ignore-pattern next-env.d.ts",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx --ignore-pattern next-env.d.ts --ignore-pattern /out/",
     "check": "npm run type-check && npm run lint && npm test && npm run build",
+    "benchmark": "tsx --require ./tests/geojson.cjs scripts/measure-walks.ts",
     "test": "tsx --require ./tests/geojson.cjs --test tests/*.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:pages": "node tests/pages.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",

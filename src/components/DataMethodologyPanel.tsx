@@ -19,8 +19,7 @@ export default function DataMethodologyPanel() {
       </CardHeader>
       <CardContent className="space-y-3 p-4 pt-0">
         <p className="text-sm leading-6 text-gray-700">
-          RPInSight treats campus locations as reviewed geospatial assets: searchable points, source-aware
-          notes, and confidence cues for answers that need approximation.
+          Pins mark buildings or lots. Plan a walk to compare the shortest mapped path with one that avoids stairs.
         </p>
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="rounded-md border border-red-100 bg-red-50/70 p-2">

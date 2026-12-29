@@ -1,8 +1,13 @@
+import { connection } from 'next/server'
 import Campus from '@/components/Campus'
 
-export const dynamic = 'force-dynamic'
+export default async function Home() {
+  if (process.env.NEXT_PUBLIC_RPINSIGHT_PAGES === '1') {
+    return <Campus assistant={false} routing={false} />
+  }
 
-export default function Home() {
+  // The full app must read optional provider settings at request time.
+  await connection()
   return (
     <Campus
       assistant={Boolean(process.env.OPENAI_API_KEY)}

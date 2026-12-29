@@ -1105,6 +1105,386 @@
       "angle": -66
     }
   ],
+  "landmarks": [
+    {
+      "name": "Heffner Alumni House",
+      "source": "way/73141173",
+      "lng": -73.67810831052404,
+      "lat": 42.73288675
+    },
+    {
+      "name": "Winslow Building",
+      "source": "way/81798265",
+      "lng": -73.6842863,
+      "lat": 42.73092235
+    },
+    {
+      "name": "Walker Laboratory",
+      "source": "way/104737164",
+      "lng": -73.6825178234898,
+      "lat": 42.73085295
+    },
+    {
+      "name": "Cary Hall",
+      "source": "way/104737176",
+      "lng": -73.67479724659421,
+      "lat": 42.72895975
+    },
+    {
+      "name": "Russell Sage Laboratory",
+      "source": "way/104737177",
+      "lng": -73.68165727441985,
+      "lat": 42.73093045
+    },
+    {
+      "name": "North Hall",
+      "source": "way/104737179",
+      "lng": -73.67985045,
+      "lat": 42.73135945
+    },
+    {
+      "name": "11th Street Boiler House",
+      "source": "way/104737180",
+      "lng": -73.68021732610177,
+      "lat": 42.73268645
+    },
+    {
+      "name": "Service Building",
+      "source": "way/104737182",
+      "lng": -73.68108797729559,
+      "lat": 42.73283725
+    },
+    {
+      "name": "Crockett Hall",
+      "source": "way/104737183",
+      "lng": -73.67316503952608,
+      "lat": 42.7283993
+    },
+    {
+      "name": "Amos Eaton Hall",
+      "source": "way/104737189",
+      "lng": -73.68257957085976,
+      "lat": 42.73017745
+    },
+    {
+      "name": "Quadrangle Complex",
+      "source": "way/104737190",
+      "lng": -73.67760894441525,
+      "lat": 42.73017555
+    },
+    {
+      "name": "Pittsburgh Building",
+      "source": "way/104737191",
+      "lng": -73.6833163317095,
+      "lat": 42.73116785
+    },
+    {
+      "name": "Materials Research Center",
+      "source": "way/104737195",
+      "lng": -73.6827958825504,
+      "lat": 42.72847955
+    },
+    {
+      "name": "Greene Building",
+      "source": "way/104737202",
+      "lng": -73.68117744035416,
+      "lat": 42.7300139
+    },
+    {
+      "name": "Troy Building",
+      "source": "way/104737204",
+      "lng": -73.680516023028,
+      "lat": 42.73103495
+    },
+    {
+      "name": "Commons Dining Hall",
+      "source": "way/104737228",
+      "lng": -73.67426643060347,
+      "lat": 42.728207
+    },
+    {
+      "name": "Rensselaer Student Union",
+      "source": "way/104737234",
+      "lng": -73.67665719533957,
+      "lat": 42.72990715
+    },
+    {
+      "name": "West Hall",
+      "source": "way/104737247",
+      "lng": -73.68310995815477,
+      "lat": 42.731697600000004
+    },
+    {
+      "name": "Hall Hall",
+      "source": "way/104737254",
+      "lng": -73.67525145274882,
+      "lat": 42.72869765
+    },
+    {
+      "name": "Barton Hall",
+      "source": "way/104737264",
+      "lng": -73.67405733623701,
+      "lat": 42.7290962
+    },
+    {
+      "name": "Church VI",
+      "source": "way/104737278",
+      "lng": -73.6786979,
+      "lat": 42.729873100000006
+    },
+    {
+      "name": "Sage Avenue Boiler House",
+      "source": "way/104737282",
+      "lng": -73.68177627918388,
+      "lat": 42.731211200000004
+    },
+    {
+      "name": "Sharp Hall",
+      "source": "way/104737284",
+      "lng": -73.67461738219217,
+      "lat": 42.727039149999996
+    },
+    {
+      "name": "Blaw-Knox 1 & 2",
+      "source": "way/104737289",
+      "lng": -73.68094050615986,
+      "lat": 42.7321477
+    },
+    {
+      "name": "Empire State Hall",
+      "source": "way/104737294",
+      "lng": -73.68216190445503,
+      "lat": 42.7283436
+    },
+    {
+      "name": "E Complex",
+      "source": "way/104737295",
+      "lng": -73.6789835672121,
+      "lat": 42.7313464
+    },
+    {
+      "name": "Ricketts Building",
+      "source": "way/104737304",
+      "lng": -73.6797402,
+      "lat": 42.7309019
+    },
+    {
+      "name": "Bray Hall",
+      "source": "way/104737307",
+      "lng": -73.67343002879409,
+      "lat": 42.728826049999995
+    },
+    {
+      "name": "Lally Hall",
+      "source": "way/104737314",
+      "lng": -73.68190384679252,
+      "lat": 42.7300621
+    },
+    {
+      "name": "Voorhees Computing Center",
+      "source": "way/104737317",
+      "lng": -73.68177236087203,
+      "lat": 42.72922715
+    },
+    {
+      "name": "H Building",
+      "source": "way/104737329",
+      "lng": -73.67921325655556,
+      "lat": 42.732607
+    },
+    {
+      "name": "Davison Hall",
+      "source": "way/104737351",
+      "lng": -73.67403228849597,
+      "lat": 42.72726405
+    },
+    {
+      "name": "Nugent Hall",
+      "source": "way/104737353",
+      "lng": -73.67503718891086,
+      "lat": 42.7274014
+    },
+    {
+      "name": "Nason Hall",
+      "source": "way/104737361",
+      "lng": -73.67343421012644,
+      "lat": 42.727577350000004
+    },
+    {
+      "name": "Black Cultural Centre",
+      "source": "way/104737362",
+      "lng": -73.6828839391827,
+      "lat": 42.7324734
+    },
+    {
+      "name": "Academy Hall",
+      "source": "way/104737391",
+      "lng": -73.67873932449072,
+      "lat": 42.727451849999994
+    },
+    {
+      "name": "Cogswell Laboratory",
+      "source": "way/104737399",
+      "lng": -73.68130046452767,
+      "lat": 42.72814555
+    },
+    {
+      "name": "Carnegie Building",
+      "source": "way/104737407",
+      "lng": -73.6831954149463,
+      "lat": 42.7304412
+    },
+    {
+      "name": "Admissions",
+      "source": "way/104737720",
+      "lng": -73.67547949520821,
+      "lat": 42.7306536
+    },
+    {
+      "name": "RAHP A (Colvin 41-44)",
+      "source": "way/105212629",
+      "lng": -73.66876654999999,
+      "lat": 42.73078099999999
+    },
+    {
+      "name": "RAHP A (Colvin 61-66)",
+      "source": "way/105212633",
+      "lng": -73.66939365852178,
+      "lat": 42.73067695
+    },
+    {
+      "name": "RAHP A (Albright 81-88)",
+      "source": "way/105212640",
+      "lng": -73.67006539094382,
+      "lat": 42.73089695
+    },
+    {
+      "name": "RAHP A (Colvin 11-16)",
+      "source": "way/105212641",
+      "lng": -73.66813408747458,
+      "lat": 42.7308734
+    },
+    {
+      "name": "RAHP A (Colvin 31-36)",
+      "source": "way/105212642",
+      "lng": -73.66895965114574,
+      "lat": 42.73041415
+    },
+    {
+      "name": "RAHP A (Albright 71-76)",
+      "source": "way/105212649",
+      "lng": -73.6696724,
+      "lat": 42.731059099999996
+    },
+    {
+      "name": "RAHP A (Colvin 51-56)",
+      "source": "way/105212651",
+      "lng": -73.6688335,
+      "lat": 42.73116625
+    },
+    {
+      "name": "RAHP A (Colvin 21-30)",
+      "source": "way/105212654",
+      "lng": -73.66865881039112,
+      "lat": 42.73024275
+    },
+    {
+      "name": "RAHP A (Albright 91-98)",
+      "source": "way/105212659",
+      "lng": -73.67018157987567,
+      "lat": 42.73055715
+    },
+    {
+      "name": "Bryckwyck (A-E)",
+      "source": "way/105230828",
+      "lng": -73.66350795917863,
+      "lat": 42.7348366
+    },
+    {
+      "name": "McGiffert Apartments",
+      "source": "way/105230843",
+      "lng": -73.66511410000001,
+      "lat": 42.73316725
+    },
+    {
+      "name": "RAHP B (Brinsmade 11-16)",
+      "source": "way/105230844",
+      "lng": -73.66535042355827,
+      "lat": 42.73542725
+    },
+    {
+      "name": "RAHP B (Brinsmade 31-36)",
+      "source": "way/105230856",
+      "lng": -73.66540455636414,
+      "lat": 42.734591699999996
+    },
+    {
+      "name": "RAHP B (Beman 21-28)",
+      "source": "way/105230857",
+      "lng": -73.66483562182127,
+      "lat": 42.734764049999995
+    },
+    {
+      "name": "Thompson Apartments",
+      "source": "way/105230858",
+      "lng": -73.66560883602816,
+      "lat": 42.7336093
+    },
+    {
+      "name": "RAHP B (Brinsmade 21-26)",
+      "source": "way/105230861",
+      "lng": -73.66537073082952,
+      "lat": 42.735019449999996
+    },
+    {
+      "name": "Wiltsie Apartments",
+      "source": "way/105230862",
+      "lng": -73.66485639999999,
+      "lat": 42.7335555
+    },
+    {
+      "name": "RAHP B (Beman 11-18)",
+      "source": "way/105230864",
+      "lng": -73.66473695608457,
+      "lat": 42.73528025
+    },
+    {
+      "name": "133 Sunset Terrace",
+      "source": "way/105230866",
+      "lng": -73.66853871668273,
+      "lat": 42.72906135
+    },
+    {
+      "name": "Rousseau Apartments",
+      "source": "way/105230878",
+      "lng": -73.66429002647632,
+      "lat": 42.7343645
+    },
+    {
+      "name": "Bryckwyck (F-G)",
+      "source": "way/105230882",
+      "lng": -73.66380358952283,
+      "lat": 42.7351263
+    },
+    {
+      "name": "RAHP B (Brinsmade 41-46)",
+      "source": "way/105230883",
+      "lng": -73.6656141,
+      "lat": 42.7341932
+    },
+    {
+      "name": "Williams Apartments",
+      "source": "way/105230887",
+      "lng": -73.66453731535907,
+      "lat": 42.733965350000005
+    },
+    {
+      "name": "Warren Hall",
+      "source": "way/269410452",
+      "lng": -73.67548386531809,
+      "lat": 42.727823099999995
+    }
+  ],
   "footprints": {
     "commons": {
       "source": "way/104737228",

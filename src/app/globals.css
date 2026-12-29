@@ -205,3 +205,48 @@ dialog p a { display:inline; text-decoration:underline; }
   .map {display:none}
 }
 @media (prefers-reduced-motion:reduce) { * {transition:none!important} }
+
+/* The walk planner uses the same sidebar, with room for both route choices. */
+.plan-walk {width:100%; margin-top:12px}
+.walking .search-bar {display:none}
+.walking .identity {flex-direction:row; align-items:center; justify-content:center; gap:20px}
+.walking .identity button {margin:0; width:76px; height:76px}
+.walking .identity .brand img {width:100%}
+.planner h1 {display:flex; gap:8px; align-items:center; margin:4px 0 16px}
+.planner h1:focus {outline:none}
+.walk-fields {display:grid; grid-template-columns:minmax(0,1fr) 38px; align-items:center; gap:8px}
+.walk-fields label {display:flex; gap:10px; align-items:center}
+.walk-fields select {flex:1; font-size:14px; font-weight:600; color:#302c2c; border-color:#d1d5db}
+.walk-fields .swap {grid-column:2; grid-row:1 / span 2}
+.walk-letter {display:grid; place-items:center; background:#35383f; color:white; border-radius:50%; width:24px; height:24px; font-weight:700; font-size:13px}
+.walk-letter.to {background:#a41129}
+.walk-start {font-size:14px; color:#414752; margin-top:20px}
+.walk-start button,.share-walk,.planner input {width:100%; margin-top:16px}
+.walk-options {display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:18px 0 14px}
+.walk-options button {display:flex; flex-direction:column; align-items:start; border:1px solid #d1d5db; background:white; border-radius:8px; text-align:left; color:#414752; padding:10px 12px; font-size:13px; font-weight:600}
+.walk-options button:hover {border-color:var(--red)}
+.walk-options button[aria-pressed=true] {background:#fff5f5; color:var(--wine); border-color:var(--red); box-shadow:inset 0 0 0 1px var(--red)}
+.walk-options strong {display:block; font-size:24px; margin:3px 0 0; letter-spacing:-.6px; line-height:1.2}
+.walk-options .no-walk {font-size:15px; letter-spacing:0; margin-top:7px}
+.walk-options span {font-size:12px; font-weight:500}
+.walk-break {display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:13px; font-weight:500; color:#30343a}
+.walk-margin {margin:12px 0 8px; font-size:16px; font-weight:700; color:#18583e}
+.walk-margin[data-over=true] {color:var(--wine)}
+.walk-margin span {font-size:13px; font-weight:500; color:#393132}
+.walk-note {font-size:13px; color:#4b5563; line-height:1.5; margin-top:8px}
+.walk-key {display:flex; align-items:center; gap:7px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:13px; font-weight:600; color:#393132}
+.walk-key i {width:24px; height:7px; border:1px solid #762900; background:repeating-linear-gradient(90deg,#ffb939 0 3px,#762900 3px 7px)}
+.walk-marker {pointer-events:none; position:absolute; inset:0; z-index:3}
+.walk-marker span {position:absolute; transform:translate(-50%,-50%); border:2px solid white; box-shadow:0 1px 5px #23191755}
+.walk-marker .walk-letter {width:29px; height:29px}
+.walk-label {background:#fff; padding:1px 6px; font-size:12px; color:#281c20; font-weight:700; white-space:nowrap; border-radius:5px}
+@media (max-width:799px) {
+  .walking .sidebar {position:relative}
+  .walking .identity {position:absolute; right:14px; top:31px; gap:2px}
+  .walking .identity button {width:42px; height:42px}
+  .planner h1 {margin-bottom:12px}
+  .walk-options {margin:12px 0}
+  .walk-options button {padding:7px 10px}
+  .walk-fields select {font-size:16px}
+}
+.landmark {transform:translate(-50%,-50%); color:#635853; font-weight:600}

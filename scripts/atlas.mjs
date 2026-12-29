@@ -83,6 +83,8 @@ for (const [id, osmId] of Object.entries(footprints)) {
   }
 }
 
+// Quiet context labels for the walk view. Use a point inside the footprint.
+const landmarks = []
 const labels = []
 const paths = new Map(Object.keys(layers).map((key) => [key, []]))
 const same = (a, b) => a.lat === b.lat && a.lon === b.lon
@@ -110,6 +112,25 @@ for (const item of elements) {
   let path = ''
   for (const line of lines) {
     const coordinates = line.map(point)
+    if (key === 'campus' && item.tags.name && item.type === 'way' && item.tags.name.length <= 26) {
+      const ys = line.map((p) => p.lat)
+      const lat = (Math.min(...ys) + Math.max(...ys)) / 2
+      const crossings = []
+      for (let i = 1; i < line.length; i++) {
+        const a = line[i - 1], b = line[i]
+        if ((a.lat > lat) !== (b.lat > lat)) {
+          crossings.push(a.lon + ((lat - a.lat) / (b.lat - a.lat)) * (b.lon - a.lon))
+        }
+      }
+      crossings.sort((a, b) => a - b)
+      let span = 0, lng
+      for (let i = 1; i < crossings.length; i += 2) {
+        if (crossings[i] - crossings[i - 1] <= span) continue
+        span = crossings[i] - crossings[i - 1]
+        lng = (crossings[i - 1] + crossings[i]) / 2
+      }
+      if (span) landmarks.push({ name: item.tags.name, source: 'way/' + item.id, lng, lat })
+    }
     path += 'M' + coordinates.map((p) => p.join(',')).join(' ') + (!item.tags.highway ? 'Z' : '')
     // Use long, nearly straight named street segments for orienting labels.
     if ((key === 'main' || key === 'road') && item.tags.name) {
@@ -165,6 +186,7 @@ const atlas = {
     [north, east],
   ],
   labels: labels.sort((a, b) => b.length - a.length),
+  landmarks,
   footprints: footprintData,
 }
 writeFileSync('src/data/atlas.json', JSON.stringify(atlas, null, 2) + '\n')

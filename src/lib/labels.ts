@@ -63,3 +63,33 @@ export function placeLabels(pins: Pin[], size: Location, selected?: Place, reser
   }
   return { groups, free, boxes }
 }
+
+/** Keep the letter at the exact path node. Suppress its name when there is
+ * no room beside the path, attribution and map controls. */
+export function walkLabel(
+  point: Location,
+  name: string,
+  size: Location,
+  layout: ReturnType<typeof placeLabels>,
+) {
+  const { x, y } = point
+  const width = name.length * 7.5 + 21
+  const side = width / 2 + 21
+  const sign = y < size.y / 2 ? -1 : 1
+  const center = Math.min(size.x - width / 2 - 6, Math.max(width / 2 + 6, x))
+  for (const [left, top] of [
+    [center, y + 33 * sign],
+    [center, y - 33 * sign],
+    [x - side, y],
+    [x + side, y],
+    [center - width / 3, y + 33 * sign],
+    [center + width / 3, y + 33 * sign],
+    [center - width / 3, y - 33 * sign],
+    [center + width / 3, y - 33 * sign],
+  ]) {
+    const box = { x: left - width / 2, y: top - 14, width, height: 28 }
+    if (!layout.free(box)) continue
+    layout.boxes.push(box)
+    return { left, top }
+  }
+}

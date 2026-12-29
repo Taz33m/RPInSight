@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { asset } from '@/lib/assets'
 import L from 'leaflet'
 import dynamic from 'next/dynamic'
 import { Expand, LocateFixed, Layers, Minus, Plus, X } from 'lucide-react'
 import { places, titles, type Place } from '@/lib/campus'
 import { MAPBOX_ACCESS_TOKEN } from '@/lib/mapbox-config'
-import { placeLabels, type Group } from '@/lib/labels'
+import { placeLabels, walkLabel, type Group } from '@/lib/labels'
 import atlas from '@/data/atlas.json'
+import type { Plan } from '@/lib/plan'
 import type { Point, Route } from '@/lib/geo'
 import { PlaceIcon } from './PlaceIcon'
 
-const MapboxLayer = dynamic(() => import('./MapboxLayer'), { ssr: false })
+const MapboxLayer =
+  process.env.NEXT_PUBLIC_RPINSIGHT_PAGES === '1'
+    ? null
+    : dynamic(() => import('./MapboxLayer'), { ssr: false })
 const bounds = L.latLngBounds(atlas.bounds as L.LatLngBoundsLiteral)
 const custom = L.latLng(
   Number(process.env.NEXT_PUBLIC_CAMPUS_CENTER_LAT || 42.7298) || 42.7298,
@@ -26,6 +31,8 @@ type MapProps = {
   locate: () => void
   locating: boolean
   route?: Route
+  plan?: Plan
+  stairs?: Point[][]
   highlight?: string
   filtered: boolean
   select: (place: Place) => void
@@ -47,6 +54,36 @@ function fit(map: L.Map, items: Place[]) {
   })
 }
 
+function showRoute(map: L.Map, route: Route) {
+  map.fitBounds(L.latLngBounds(route.geometry.coordinates.map(latLng)), {
+    paddingTopLeft: [46, 56],
+    paddingBottomRight: [68, 56],
+    maxZoom: 18,
+    animate: false,
+  })
+}
+
+function drawWalk(map: L.Map, route: Route, stairs: Point[][]) {
+  const layers = L.layerGroup().addTo(map)
+  const points = route.geometry.coordinates.map(latLng)
+  const options = { interactive: false, smoothFactor: 0 }
+  L.polyline(points, { ...options, color: 'white', weight: 10 }).addTo(layers)
+  L.polyline(points, { ...options, color: '#a41129', weight: 6, className: 'walk-path' }).addTo(layers)
+  for (const section of stairs) {
+    const stepPoints = section.map(latLng)
+    L.polyline(stepPoints, { ...options, color: '#762900', weight: 7 }).addTo(layers)
+    L.polyline(stepPoints, {
+      ...options,
+      color: '#ffb939',
+      weight: 5,
+      dashArray: '3 4',
+      lineCap: 'butt',
+      className: 'walk-stairs',
+    }).addTo(layers)
+  }
+  return layers
+}
+
 export default function Map({
   results,
   selected,
@@ -58,6 +95,8 @@ export default function Map({
   filtered,
   notify,
   route,
+  plan,
+  stairs,
 }: MapProps) {
   const node = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<L.Map>()
@@ -108,7 +147,7 @@ export default function Map({
 
   useEffect(() => {
     if (!map || live) return
-    const bg = L.imageOverlay('/campus.svg', bounds, { alt: '', pane: 'tilePane' })
+    const bg = L.imageOverlay(asset('/campus.svg'), bounds, { alt: '', pane: 'tilePane' })
       .on('error', () => notify('Map image unavailable. Use the place list to explore.'))
       .addTo(map)
     return () => {
@@ -139,6 +178,16 @@ export default function Map({
     if (!map) return
     setPopup(undefined)
     if (!selected || route) setPreview(undefined)
+    if (route && stairs) {
+      const layers = drawWalk(map, route, stairs)
+      const fitWalk = () => showRoute(map, route)
+      fitWalk()
+      map.on('resize', fitWalk)
+      return () => {
+        layers.remove()
+        map.off('resize', fitWalk)
+      }
+    }
     if (route) {
       const line = L.polyline(route.geometry.coordinates.map(latLng), {
         color: '#991b1b',
@@ -158,17 +207,41 @@ export default function Map({
       )
     else if (position) map.setView(latLng(position), 16.5, { animate: false })
     else overview(map)
-  }, [map, selected, filtered, resultIds, route, position])
+  }, [map, selected, filtered, resultIds, route, position, stairs])
 
-  const visible = selected ? [selected, ...places.filter((p) => p !== selected)] : results
+  const path = plan && route?.geometry.coordinates
+  const visible = path ? [] : selected ? [selected, ...places.filter((p) => p !== selected)] : results
   const size = map?.getSize() ?? L.point(0, 0)
   const reserved = [
-    { x: 0, y: 0, width: MAPBOX_ACCESS_TOKEN ? 105 : 0, height: 50 },
+    ...(MAPBOX_ACCESS_TOKEN ? [{ x: 0, y: 0, width: 105, height: 50 }] : []),
     { x: 0, y: size.y - 37, width: 120, height: 37 },
     { x: size.x - 160, y: size.y - 20, width: 160, height: 20 },
-    { x: size.x - 48, y: 0, width: 48, height: 210 },
+    { x: size.x - 48, y: 0, width: 48, height: plan ? 120 : 210 },
   ]
-  const { groups, free, boxes } = placeLabels(
+  const endpoints =
+    map && path
+      ? [path[0], path[path.length - 1]].map((point, i) => {
+          const { x, y } = map.latLngToContainerPoint(latLng(point))
+          const place = i ? plan.to : plan.from
+          reserved.push({ x: x - 17, y: y - 17, width: 34, height: 34 })
+          return { x, y, label: place?.short ?? '' }
+        })
+      : []
+  if (map && path) {
+    // Keep street names off the walk, including long segments with few vertices.
+    let previous: L.Point | undefined
+    for (const coordinate of path) {
+      const point = map.latLngToContainerPoint(latLng(coordinate))
+      const start = previous ?? point
+      const count = Math.max(1, Math.ceil(start.distanceTo(point) / 16))
+      for (let i = 0; i < count; i++) {
+        const sample = start.add(point.subtract(start).multiplyBy(i / count))
+        reserved.push({ x: sample.x - 8, y: sample.y - 8, width: 16, height: 16 })
+      }
+      previous = point
+    }
+  }
+  const layout = placeLabels(
     map
       ? visible.map((place) => {
           const { x, y } = map.latLngToContainerPoint(latLng(place.coordinates))
@@ -180,15 +253,21 @@ export default function Map({
     reserved,
   )
 
+  const { groups, free, boxes } = layout
+  const markers = endpoints.map((end) => ({
+    ...end,
+    position: walkLabel(end, end.label, size, layout),
+  }))
+
   function inspect(place: Place) {
-    setPreview(place)
+    if (!plan) setPreview(place)
     select(place)
   }
 
   const anchor = preview && selected === preview ? groups.find((g) => g.places.includes(preview)) : undefined
   return (
     <section className="map" aria-label="Campus map">
-      {map && live && <MapboxLayer map={map} fail={fail} />}
+      {MapboxLayer && map && live && <MapboxLayer map={map} fail={fail} />}
       <div
         className="viewport"
         ref={node}
@@ -217,11 +296,45 @@ export default function Map({
                 </span>
               )
             })}
+          {path &&
+            !live &&
+            zoom >= 16 &&
+            atlas.landmarks.map((building) => {
+              if (building.source === plan.from?.source || building.source === plan.to?.source) return null
+              const { x, y } = map.latLngToContainerPoint([building.lat, building.lng])
+              const width = building.name.length * 6.5 + 20
+              const box = { x: x - width / 2, y: y - 16, width, height: 32 }
+              if (!free(box)) return null
+              boxes.push(box)
+              return (
+                <span
+                  className="street landmark"
+                  key={building.source}
+                  aria-hidden
+                  style={{ left: x, top: y }}
+                >
+                  {building.name}
+                </span>
+              )
+            })}
+          {markers.map(({ x, y, position, label }, i) => (
+            <div className="walk-marker" key={i}>
+              <span className={'walk-letter ' + (i ? 'to' : 'from')} style={{ left: x, top: y }}>
+                {i ? 'B' : 'A'}
+              </span>
+              {position && (
+                <span className="walk-label" style={position}>
+                  {label}
+                </span>
+              )}
+            </div>
+          ))}
           {groups.map((group) => {
             const { x, y, places: members, label } = group
             const first = members[0]
             const cluster = members.length > 1
             const active = selected && members.includes(selected)
+            const endpoint = plan && members.find((p) => p === plan.from || p === plan.to)
             const hot = members.some((p) => p.id === highlight)
             const name = cluster
               ? `${members.length} ${label?.text || 'places'}, ${members.map((p) => p.short).join(', ')}`
@@ -237,7 +350,7 @@ export default function Map({
                 data-kind={first.category}
                 data-approximate={first.approximate}
                 style={{ left: x, top: y }}
-                aria-label={name}
+                aria-label={plan && !cluster ? 'Choose ' + first.name : name}
                 onClick={() => {
                   if (!cluster) inspect(first)
                   else if (members.length > 2 && zoom < 17.5) fit(map, members)
@@ -245,7 +358,17 @@ export default function Map({
                 }}
               >
                 <span className="marker">
-                  {cluster ? members.length : <PlaceIcon category={first.category} size={14} />}
+                  {cluster ? (
+                    members.length
+                  ) : endpoint ? (
+                    endpoint === plan?.from ? (
+                      'A'
+                    ) : (
+                      'B'
+                    )
+                  ) : (
+                    <PlaceIcon category={first.category} size={14} />
+                  )}
                 </span>{' '}
                 {label && group !== anchor && (
                   <span className="marker-label" style={{ left: 19 + label.x, top: 19 + label.y }}>
@@ -311,7 +434,7 @@ export default function Map({
             </div>
           )}
           <div className="map-actions">
-            {MAPBOX_ACCESS_TOKEN && (
+            {process.env.NEXT_PUBLIC_RPINSIGHT_PAGES !== '1' && MAPBOX_ACCESS_TOKEN && (
               <button className="control" onClick={() => setLive(!live)}>
                 <Layers size={16} />
                 {live ? 'Campus' : 'Mapbox'}
@@ -328,7 +451,11 @@ export default function Map({
             <button
               aria-label="Recenter map"
               onClick={() =>
-                selected ? map.setView(latLng(selected.coordinates), 17.5, { animate: false }) : overview(map)
+                path && route
+                  ? showRoute(map, route)
+                  : selected
+                    ? map.setView(latLng(selected.coordinates), 17.5, { animate: false })
+                    : overview(map)
               }
             >
               <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden>
@@ -337,24 +464,26 @@ export default function Map({
               </svg>
             </button>
           </div>
-          <div className="map-buttons map-location">
-            <button
-              aria-label={position ? 'Remove map location' : 'Near me'}
-              title={position ? 'Clear location' : 'Near me'}
-              disabled={locating}
-              aria-pressed={Boolean(position)}
-              onClick={locate}
-            >
-              <LocateFixed size={17} />
-            </button>
-            <button
-              title="Fit all places"
-              aria-label="Fit all places"
-              onClick={() => fit(map, selected ? places : results)}
-            >
-              <Expand size={16} />
-            </button>
-          </div>
+          {!plan && (
+            <div className="map-buttons map-location">
+              <button
+                aria-label={position ? 'Remove map location' : 'Near me'}
+                title={position ? 'Clear location' : 'Near me'}
+                disabled={locating}
+                aria-pressed={Boolean(position)}
+                onClick={locate}
+              >
+                <LocateFixed size={17} />
+              </button>
+              <button
+                title="Fit all places"
+                aria-label="Fit all places"
+                onClick={() => fit(map, selected ? places : results)}
+              >
+                <Expand size={16} />
+              </button>
+            </div>
+          )}
           {!live && (
             <a
               className="osm"

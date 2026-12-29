@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { asset } from '@/lib/assets'
 
 type PuckmanAvatarProps = {
   state: 'STANDARD' | 'HAPPY' | 'IDEA' | 'CONFUSED'
@@ -14,7 +15,7 @@ export default function PuckmanAvatar({ state, onClick }: PuckmanAvatarProps) {
       onClick={onClick}
     >
       <Image
-        src={`/${state}.png`}
+        src={asset(`/${state}.png`)}
         alt="Campus search assistant"
         width={150}
         height={150}

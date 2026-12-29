@@ -5,6 +5,7 @@ import {
   Bookmark,
   Check,
   Copy,
+  Footprints,
   MapPin,
   Navigation,
   Route as RouteIcon,
@@ -20,6 +21,7 @@ type DetailsProps = {
   toggleSaved: () => void
   close: () => void
   select: (place: Place) => void
+  onWalk: () => void
   routing: boolean
   position?: Point
   locate: () => void
@@ -214,9 +216,12 @@ export default function Details(props: DetailsProps) {
         {place.approximate && (
           <p className="caution">Approximate lot area. Verify the exact lot and permit before leaving.</p>
         )}
+        <button className="control primary plan-walk" onClick={props.onWalk}>
+          <Footprints size={17} /> Walk here
+        </button>
         <div className="actions">
           <a
-            className="control primary"
+            className="control"
             target="_blank"
             rel="noopener noreferrer"
             href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
@@ -234,7 +239,7 @@ export default function Details(props: DetailsProps) {
           <input aria-label="Place link" readOnly value={manual} onFocus={(e) => e.target.select()} />
         )}
         <p className="secondary">Approximate pin. Check entrances and access on arrival.</p>
-        {routing && <Directions {...props} />}
+        {process.env.NEXT_PUBLIC_RPINSIGHT_PAGES !== '1' && routing && <Directions {...props} />}
         {details && (
           <section>
             <h2>{place.departments ? 'Departments' : 'At this location'}</h2>

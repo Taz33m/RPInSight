@@ -24,7 +24,9 @@ Run from the repository root. This optional command requests vector geometry fro
 curl -fsSG --data-urlencode data@scripts/campus.overpass \
   https://overpass-api.de/api/interpreter -o /tmp/rpinsight-osm.json
 node scripts/atlas.mjs /tmp/rpinsight-osm.json
+node scripts/walk-graph.mjs /tmp/rpinsight-osm.json
+npm run benchmark
 npm test
 ```
 
-Review the source names, polygon changes, adjusted pins and street labels before accepting a new snapshot. The generator projects geometry into Web Mercator, groups paths by feature type and retains selected street labels and campus footprints. Leaflet positions the SVG using the same geographic bounds. The image provides context only. It contains no routing graph.
+Review the source names, polygon changes, adjusted pins and street labels before accepting a new snapshot. The generator projects geometry into Web Mercator, groups paths by feature type and retains selected street labels and campus footprints. Leaflet positions the SVG using the same geographic bounds. The [walking network](walk-data.md) comes from the same response. Review selected path endpoints and changes in [pair distances](walks.csv) separately from the illustration.
