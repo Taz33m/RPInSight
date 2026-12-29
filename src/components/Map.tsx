@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import dynamic from 'next/dynamic'
-import { Expand, Focus, Layers, Minus, Plus, X } from 'lucide-react'
+import { Expand, LocateFixed, Layers, Minus, Plus, X } from 'lucide-react'
 import { places, titles, type Place } from '@/lib/campus'
 import { MAPBOX_ACCESS_TOKEN } from '@/lib/mapbox-config'
 import { placeLabels, type Group } from '@/lib/labels'
@@ -13,9 +13,9 @@ const MapboxLayer = dynamic(() => import('./MapboxLayer'), { ssr: false })
 const bounds = L.latLngBounds(atlas.bounds as L.LatLngBoundsLiteral)
 const custom = L.latLng(
   Number(process.env.NEXT_PUBLIC_CAMPUS_CENTER_LAT || 42.7298) || 42.7298,
-  Number(process.env.NEXT_PUBLIC_CAMPUS_CENTER_LNG || -73.6793) || -73.6793,
+  Number(process.env.NEXT_PUBLIC_CAMPUS_CENTER_LNG || -73.6788) || -73.6788,
 )
-const center = bounds.contains(custom) ? custom : L.latLng(42.7298, -73.6793)
+const center = bounds.contains(custom) ? custom : L.latLng(42.7298, -73.6788)
 const latLng = ([lng, lat]: Point) => L.latLng(lat, lng)
 const compact = () => window.innerWidth < 800
 
@@ -23,6 +23,8 @@ type MapProps = {
   results: Place[]
   selected?: Place
   position?: Point
+  locate: () => void
+  locating: boolean
   route?: Route
   highlight?: string
   filtered: boolean
@@ -39,7 +41,7 @@ function fit(map: L.Map, items: Place[]) {
   if (!items.length) return map.setView(center, 16, { animate: false })
   map.fitBounds(L.latLngBounds(items.map((p) => latLng(p.coordinates))), {
     paddingTopLeft: [40, 64],
-    paddingBottomRight: [58, 44],
+    paddingBottomRight: [68, 44],
     maxZoom: 17.5,
     animate: false,
   })
@@ -51,6 +53,8 @@ export default function Map({
   select,
   highlight,
   position,
+  locate,
+  locating,
   filtered,
   notify,
   route,
@@ -59,6 +63,7 @@ export default function Map({
   const [map, setMap] = useState<L.Map>()
   const [live, setLive] = useState(false)
   const [popup, setPopup] = useState<Group>()
+  const [preview, setPreview] = useState<Place>()
   const [zoom, setZoom] = useState(16.5)
   const [, redraw] = useState(0)
   const fail = useCallback(() => {
@@ -90,7 +95,10 @@ export default function Map({
         setPopup(undefined)
         redraw((frame) => frame + 1)
       })
-      .on('click', () => setPopup(undefined))
+      .on('click', () => {
+        setPopup(undefined)
+        setPreview(undefined)
+      })
     setMap(instance)
     return () => {
       observer.disconnect()
@@ -130,10 +138,13 @@ export default function Map({
   useEffect(() => {
     if (!map) return
     setPopup(undefined)
+    if (!selected || route) setPreview(undefined)
     if (route) {
-      const line = L.polyline(route.geometry.coordinates.map(latLng), { color: '#1866e5', weight: 5 }).addTo(
-        map,
-      )
+      const line = L.polyline(route.geometry.coordinates.map(latLng), {
+        color: '#991b1b',
+        weight: 4,
+        opacity: 0.8,
+      }).addTo(map)
       map.fitBounds(line.getBounds(), { padding: [40, 40], maxZoom: 18, animate: false })
       return () => {
         line.remove()
@@ -152,12 +163,10 @@ export default function Map({
   const visible = selected ? [selected, ...places.filter((p) => p !== selected)] : results
   const size = map?.getSize() ?? L.point(0, 0)
   const reserved = [
-    { x: 0, y: 0, width: MAPBOX_ACCESS_TOKEN ? 200 : 110, height: 60 },
+    { x: 0, y: 0, width: MAPBOX_ACCESS_TOKEN ? 105 : 0, height: 50 },
     { x: 0, y: size.y - 37, width: 120, height: 37 },
     { x: size.x - 160, y: size.y - 20, width: 160, height: 20 },
-    compact() && window.innerHeight <= 740
-      ? { x: size.x - 126, y: 0, width: 126, height: 55 }
-      : { x: size.x - 65, y: size.y - 170, width: 65, height: 170 },
+    { x: size.x - 48, y: 0, width: 48, height: 210 },
   ]
   const { groups, free, boxes } = placeLabels(
     map
@@ -171,6 +180,12 @@ export default function Map({
     reserved,
   )
 
+  function inspect(place: Place) {
+    setPreview(place)
+    select(place)
+  }
+
+  const anchor = preview && selected === preview ? groups.find((g) => g.places.includes(preview)) : undefined
   return (
     <section className="map" aria-label="Campus map">
       {map && live && <MapboxLayer map={map} fail={fail} />}
@@ -220,18 +235,19 @@ export default function Map({
                   'pin' + (cluster ? ' cluster' : '') + (active ? ' active' : '') + (hot ? ' hot' : '')
                 }
                 data-kind={first.category}
+                data-approximate={first.approximate}
                 style={{ left: x, top: y }}
                 aria-label={name}
                 onClick={() => {
-                  if (!cluster) select(first)
+                  if (!cluster) inspect(first)
                   else if (members.length > 2 && zoom < 17.5) fit(map, members)
                   else setPopup(group)
                 }}
               >
                 <span className="marker">
-                  {cluster ? members.length : <PlaceIcon category={first.category} size={17} />}
+                  {cluster ? members.length : <PlaceIcon category={first.category} size={14} />}
                 </span>{' '}
-                {label && (
+                {label && group !== anchor && (
                   <span className="marker-label" style={{ left: 19 + label.x, top: 19 + label.y }}>
                     {label.text}
                   </span>
@@ -267,7 +283,7 @@ export default function Map({
                   data-kind={p.category}
                   onClick={() => {
                     setPopup(undefined)
-                    select(p)
+                    inspect(p)
                   }}
                 >
                   <PlaceIcon category={p.category} size={16} />
@@ -276,15 +292,25 @@ export default function Map({
               ))}
             </div>
           )}
-          <div className="map-actions">
-            <button
-              className="control"
-              onClick={() => fit(map, selected ? places : results)}
-              aria-label="Fit all places"
+          {anchor && preview && !popup && (
+            <div
+              className="map-preview"
+              role="group"
+              aria-label="Map place information"
+              style={{
+                left: Math.max(8, Math.min(size.x - 304, anchor.x + 28)),
+                top: Math.max(10, Math.min(size.y - 196, anchor.y - 128)),
+              }}
             >
-              <Expand size={16} />
-              Fit all
-            </button>
+              <button aria-label="Close map information" onClick={() => setPreview(undefined)}>
+                <X size={17} />
+              </button>
+              <h2>{preview.name}</h2>
+              <p>{preview.location}</p>
+              <p>{preview.notes}</p>
+            </div>
+          )}
+          <div className="map-actions">
             {MAPBOX_ACCESS_TOKEN && (
               <button className="control" onClick={() => setLive(!live)}>
                 <Layers size={16} />
@@ -305,15 +331,29 @@ export default function Map({
                 selected ? map.setView(latLng(selected.coordinates), 17.5, { animate: false }) : overview(map)
               }
             >
-              <Focus size={18} />
+              <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden>
+                <path fill="#333" d="M6 1 11 10H1Z" />
+                <path fill="#ccc" d="M6 19 11 10H1Z" />
+              </svg>
             </button>
           </div>
-          <div className="north" aria-hidden>
-            N
-            <svg width="14" height="23" viewBox="0 0 14 23">
-              <path fill="#202020" d="M7 0 14 23 7 18 0 23Z" />
-              <path fill="#818181" d="M7 0v18l7 5Z" />
-            </svg>
+          <div className="map-buttons map-location">
+            <button
+              aria-label={position ? 'Remove map location' : 'Near me'}
+              title={position ? 'Clear location' : 'Near me'}
+              disabled={locating}
+              aria-pressed={Boolean(position)}
+              onClick={locate}
+            >
+              <LocateFixed size={17} />
+            </button>
+            <button
+              title="Fit all places"
+              aria-label="Fit all places"
+              onClick={() => fit(map, selected ? places : results)}
+            >
+              <Expand size={16} />
+            </button>
           </div>
           {!live && (
             <a

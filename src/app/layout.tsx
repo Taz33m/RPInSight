@@ -1,19 +1,18 @@
 import 'leaflet/dist/leaflet.css'
+import '@fontsource-variable/inter'
 import './globals.css'
-import localFont from 'next/font/local'
-
-const geist = localFont({ src: './fonts/GeistVF.woff', weight: '100 900', display: 'swap' })
 
 export const metadata = {
-  title: 'RPInSight · RPI campus map',
+  title: 'RPInSight',
   description:
     'Find study spaces, dining halls, classrooms and parking at Rensselaer Polytechnic Institute in Troy, NY.',
+  icons: { icon: '/favicon.ico' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={geist.className}>{children}</body>
+      <body>{children}</body>
     </html>
   )
 }

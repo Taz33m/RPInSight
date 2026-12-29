@@ -1,6 +1,12 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { flushSync } from 'react-dom'
+import Image from 'next/image'
+import DataMethodologyPanel from './DataMethodologyPanel'
+import PuckmanAvatar from './PuckmanAvatar'
+import { Button } from './ui/button'
+import { Textarea } from './ui/textarea'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpRight,
@@ -10,8 +16,8 @@ import {
   ChevronUp,
   Info,
   Layers,
-  LocateFixed,
-  MapPin,
+  List,
+  Loader2,
   Search,
   X,
 } from 'lucide-react'
@@ -48,6 +54,7 @@ function summary(place: Place) {
 
 export default function Campus({ assistant, routing }: { assistant: boolean; routing: boolean }) {
   const [query, setQuery] = useState('')
+  const [browsing, setBrowsing] = useState(false)
   const [category, setCategory] = useState<Category>()
   const [selected, setSelected] = useState<Place>()
   const [highlight, setHighlight] = useState<string>()
@@ -60,28 +67,47 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
   const [asking, setAsking] = useState(false)
   const [route, setRoute] = useState<Route>()
   const dialog = useRef<HTMLDialogElement>(null)
-  const search = useRef<HTMLInputElement>(null)
+  const search = useRef<HTMLTextAreaElement>(null)
   const pending = useRef<AbortController>()
+  const sidebar = useRef<HTMLDivElement>(null)
   const index = useRef<HTMLDivElement>(null)
   const prevFocus = useRef<HTMLElement | null>(null)
   const results = searchPlaces(query, category, position).filter((p) => !onlySaved || saved.includes(p.id))
+
+  const home = !browsing && !onlySaved && !query.trim() && !category
+  const expression = selected
+    ? 'HAPPY'
+    : asking || (query.trim() && !results.length)
+      ? 'CONFUSED'
+      : query.trim()
+        ? 'IDEA'
+        : 'STANDARD'
+
+  useEffect(() => {
+    const field = search.current
+    if (field) {
+      field.style.height = 'auto'
+      field.style.height = Math.min(120, field.scrollHeight + 2) + 'px'
+    }
+  }, [query])
 
   function select(place: Place) {
     if (!selected) prevFocus.current = document.activeElement as HTMLElement
     window.location.hash = place.id
   }
 
-  function close() {
+  function close(restoreFocus = true) {
     if (window.location.hash) {
       history.pushState(null, '', location.pathname + location.search)
       setSelected(undefined)
       setRoute(undefined)
       setHighlight(undefined)
-      requestAnimationFrame(() => {
-        const target = prevFocus.current
-        if (target?.isConnected && target !== document.body) target.focus()
-        else search.current?.focus()
-      })
+      if (restoreFocus)
+        requestAnimationFrame(() => {
+          const target = prevFocus.current
+          if (target?.isConnected && target !== document.body) target.focus()
+          else search.current?.focus()
+        })
     }
   }
 
@@ -90,7 +116,7 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
       setSelected(places.find((p) => p.id === location.hash.slice(1)))
       setRoute(undefined)
       setHighlight(undefined)
-      setExpanded(false)
+      setExpanded(Boolean(location.hash) && window.innerHeight < 680)
       setNotice('')
     }
     readHash()
@@ -104,14 +130,17 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
       if (dialog.current?.open) return
       if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && e.target !== search.current) {
         e.preventDefault()
-        close()
-        requestAnimationFrame(() => search.current?.select())
+        close(false)
+        search.current?.focus()
+        search.current?.select()
       }
       if (e.key === 'Escape') {
         if (location.hash) close()
         else {
           setQuery('')
           setCategory(undefined)
+          setBrowsing(false)
+          setOnlySaved(false)
           setExpanded(false)
           setNotice('')
         }
@@ -128,7 +157,7 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
   }, [])
 
   useEffect(() => {
-    if (index.current) index.current.scrollTop = 0
+    if (sidebar.current && selected) sidebar.current.scrollTop = 0
     setAsking(false)
     return () => pending.current?.abort()
   }, [query, category, onlySaved, selected])
@@ -146,9 +175,11 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
     }
   }
 
-  function reset(showSaved = false) {
-    close()
-    setExpanded(false)
+  function reset(showSaved = false, browse = true) {
+    close(false)
+    setBrowsing(browse)
+    if (!browse) setPosition(undefined)
+    setExpanded(browse && window.innerHeight < 680)
     setQuery('')
     setCategory(undefined)
     setOnlySaved(showSaved)
@@ -176,6 +207,10 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
           return
         }
         setPosition([lng, lat])
+        if (!selected) {
+          setBrowsing(true)
+          if (window.innerHeight < 680) setExpanded(true)
+        }
       },
       () => {
         setLocating(false)
@@ -214,31 +249,45 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
     }
   }
 
+  function focusResults() {
+    // Make the target available before the next keystroke, even from the home screen.
+    if (home || selected) {
+      flushSync(() => {
+        close(false)
+        setBrowsing(true)
+      })
+    }
+    index.current?.querySelector('button')?.focus()
+  }
+
+  function submitSearch() {
+    if (!query.trim()) {
+      reset()
+      return
+    }
+    if (
+      results.length === 1 ||
+      (results[0] &&
+        [results[0].name, results[0].short].some((text) => text.toLowerCase() === query.trim().toLowerCase()))
+    ) {
+      select(results[0])
+    } else {
+      focusResults()
+    }
+  }
+
+  function focusSearch() {
+    search.current?.focus()
+    search.current?.select()
+  }
+
   return (
     <main>
-      <header>
-        <button className="brand" onClick={() => reset()} aria-label="RPInSight home">
-          <svg width="33" height="33" viewBox="0 0 40 40" aria-hidden>
-            <path fill="#d32933" d="M20 1 38 35 20 27 2 35Z" />
-            <path fill="#92161e" d="M20 1v26l18 8Z" />
-          </svg>
-          RPInSight
-        </button>
-        <div className="school">Rensselaer Polytechnic Institute</div>
-        <div className="town">
-          <MapPin size={15} /> Troy, NY
-        </div>
-        <button className="guide" aria-label="Map guide" onClick={() => dialog.current?.showModal()}>
-          <Info size={18} />
-          <span>Map guide</span>
-        </button>
-        <button className="control saved" aria-pressed={onlySaved} onClick={() => reset(!onlySaved)}>
-          <Bookmark size={16} fill={onlySaved ? 'currentColor' : 'none'} />
-          Saved{saved.length > 0 && <span>{saved.length}</span>}
-        </button>
-      </header>
       <div className={'workspace' + (expanded ? ' expanded' : '')}>
-        <aside aria-label="Campus directory">
+        <aside
+          aria-label="Campus directory"
+          className="bg-gradient-to-b from-white to-gray-50 shadow-lg z-10"
+        >
           <button
             className="resize"
             aria-label={expanded ? 'Show more map' : 'Show more places'}
@@ -247,161 +296,217 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
           >
             {expanded ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
           </button>
-          {notice && (
-            <div className="notice" role="status">
-              {notice}
-              <button aria-label="Dismiss message" onClick={() => setNotice('')}>
-                <X size={16} />
+          <div className="sidebar" ref={sidebar}>
+            <div className="identity flex flex-col items-center justify-start">
+              <button className="brand mb-4" aria-label="RPInSight home" onClick={() => reset(false, false)}>
+                <Image
+                  src="/logov1.png"
+                  alt="RPI Logo"
+                  width={100}
+                  height={100}
+                  priority
+                  className="object-contain"
+                />
               </button>
+              <PuckmanAvatar state={expression} onClick={focusSearch} />
             </div>
-          )}
-          {selected && (
-            <Details
-              key={selected.id}
-              place={selected}
-              close={close}
-              saved={saved.includes(selected.id)}
-              toggleSaved={toggleSaved}
-              select={select}
-              routing={routing}
-              locate={locate}
-              position={position}
-              setRoute={setRoute}
-              route={route}
-            />
-          )}
-          <div className="directory" hidden={Boolean(selected)}>
-            <div className="finder">
-              <h1>{onlySaved ? 'Saved places' : 'Explore campus'}</h1>
-              <form
-                role="search"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  if (
-                    results.length === 1 ||
-                    (results[0] &&
-                      [results[0].name, results[0].short].some(
-                        (text) => text.toLowerCase() === query.trim().toLowerCase(),
-                      ))
-                  )
-                    select(results[0])
-                  else index.current?.querySelector('button')?.focus()
-                }}
-              >
-                <Search size={19} />
-                <input
-                  type="search"
+            <form
+              role="search"
+              className="search-bar flex gap-2 mt-4"
+              onSubmit={(e) => {
+                e.preventDefault()
+                submitSearch()
+              }}
+            >
+              <div className="relative flex-1 min-w-0">
+                <Textarea
                   ref={search}
                   aria-label="Search campus"
                   value={query}
                   maxLength={240}
+                  placeholder="Find any campus location..."
+                  rows={1}
+                  className={
+                    'w-full min-h-[40px] max-h-[120px] resize-none py-2 px-3' + (query ? ' pr-9' : '')
+                  }
                   onChange={(e) => {
+                    close(false)
                     setQuery(e.target.value)
+                    if (window.innerHeight < 680) setExpanded(Boolean(e.target.value.trim()))
                     setNotice('')
                   }}
-                  autoComplete="off"
                   onKeyDown={(e) => {
-                    if (e.key === 'ArrowDown') {
+                    if (e.nativeEvent.isComposing) return
+                    if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault()
-                      index.current?.querySelector('button')?.focus()
+                      submitSearch()
+                    }
+                    if (e.key === 'ArrowDown' && !e.shiftKey && !query.includes('\n')) {
+                      e.preventDefault()
+                      focusResults()
                     }
                   }}
-                  placeholder="Search names, rooms, facilities…"
                 />
-                {query ? (
+                {query && (
                   <button
                     type="button"
+                    className="clear-query"
                     aria-label="Clear search"
                     onClick={() => {
+                      close(false)
                       setQuery('')
-                      search.current?.focus()
+                      setNotice('')
+                      focusSearch()
                     }}
                   >
-                    <X size={17} />
+                    <X size={16} />
                   </button>
-                ) : (
-                  <kbd>/</kbd>
                 )}
-              </form>
-              <div className="filters" role="group" aria-label="Filter by category">
-                <button onClick={() => setCategory(undefined)} aria-pressed={!category}>
-                  <Layers size={19} />
-                  All
-                </button>
-                {categories.map((cat) => (
-                  <button
-                    data-kind={cat}
-                    key={cat}
-                    onClick={() => setCategory(category === cat ? undefined : cat)}
-                    aria-pressed={category === cat}
-                  >
-                    <PlaceIcon category={cat} />
-                    {titles[cat]}
-                  </button>
-                ))}
               </div>
-            </div>
-            <div className="results-count">
-              <span role="status">
-                {results.length} {results.length === 1 ? 'place' : 'places'}
-                {position && ' · Straight-line distance'}
-              </span>
-              <button aria-pressed={Boolean(position)} onClick={locate} disabled={locating}>
-                <LocateFixed size={15} />
-                {locating ? 'Locating…' : position ? 'Clear location' : 'Near me'}
-              </button>
-            </div>
-            <div className="results" ref={index}>
-              {!results.length && (
-                <div className="empty">
-                  <h2>{onlySaved && !saved.length ? 'No saved places yet' : 'No places found'}</h2>
-                  <p>
-                    {onlySaved && !saved.length
-                      ? 'Open a place and select Save to keep it here.'
-                      : 'Try a name, department, or another category.'}
-                  </p>
-                  <button className="control" onClick={() => reset()}>
-                    View all places
-                  </button>
-                  {assistant &&
-                    !onlySaved &&
-                    !category &&
-                    query.trim().length > 1 &&
-                    searchTerms(query).length > 0 && (
-                      <button className="control primary" onClick={ask} disabled={asking}>
-                        {asking ? 'Searching…' : 'Ask OpenAI to suggest a place'}
-                      </button>
-                    )}
-                </div>
-              )}
-              {results.map((p) => (
-                <button
-                  className="row"
-                  data-kind={p.category}
-                  key={p.id}
-                  onMouseEnter={() => setHighlight(p.id)}
-                  onMouseLeave={() => setHighlight(undefined)}
-                  onFocus={() => setHighlight(p.id)}
-                  onBlur={() => setHighlight(undefined)}
-                  onClick={() => select(p)}
-                >
-                  <span className="kind">
-                    <PlaceIcon category={p.category} />
-                  </span>
-                  <span className="row-info">
-                    <strong>{p.name}</strong>
-                    <span>{summary(p)}</span>
-                  </span>
-                  {position && (
-                    <span className="distance">{distanceText(meters(position, p.coordinates))}</span>
-                  )}
-                  {saved.includes(p.id) ? (
-                    <Bookmark fill="currentColor" aria-label="Saved" size={15} />
+              <Button
+                type="submit"
+                aria-label="Search"
+                className="search-submit bg-gradient-to-r from-red-900 to-red-700 hover:from-red-800 hover:to-red-600 h-auto"
+                disabled={asking}
+              >
+                {asking ? (
+                  <Loader2 className="h-4 w-4 text-white animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4 text-white" />
+                )}
+              </Button>
+            </form>
+            {notice && (
+              <div className="notice" role="status">
+                {notice}
+                <button aria-label="Dismiss message" onClick={() => setNotice('')}>
+                  <X size={16} />
+                </button>
+              </div>
+            )}
+            {selected && (
+              <Details
+                key={selected.id}
+                place={selected}
+                close={close}
+                saved={saved.includes(selected.id)}
+                toggleSaved={toggleSaved}
+                select={select}
+                routing={routing}
+                locate={locate}
+                position={position}
+                setRoute={setRoute}
+                route={route}
+              />
+            )}
+            <div className="directory" hidden={Boolean(selected)}>
+              <h1 className="sr-only">{onlySaved ? 'Saved places' : 'RPInSight campus map'}</h1>
+              {home && <DataMethodologyPanel />}
+              <nav aria-label="Campus views" className="campus-links">
+                <button onClick={() => reset(false, home || onlySaved)}>
+                  {home || onlySaved ? (
+                    <>
+                      <List size={15} />
+                      Browse places
+                    </>
                   ) : (
-                    <ChevronRight aria-hidden size={16} />
+                    <>
+                      <X size={15} />
+                      Close list
+                    </>
                   )}
                 </button>
-              ))}
+                <button className="saved" aria-pressed={onlySaved} onClick={() => reset(!onlySaved)}>
+                  <Bookmark size={15} fill={onlySaved ? 'currentColor' : 'none'} /> Saved
+                  {saved.length > 0 && <span>{saved.length}</span>}
+                </button>
+                <button className="guide" onClick={() => dialog.current?.showModal()}>
+                  <Info size={15} />
+                  Map guide
+                </button>
+              </nav>
+              {!home && (
+                <>
+                  <div className="finder">
+                    <div className="filters" role="group" aria-label="Filter by category">
+                      <button onClick={() => setCategory(undefined)} aria-pressed={!category}>
+                        <Layers size={19} />
+                        All
+                      </button>
+                      {categories.map((cat) => (
+                        <button
+                          data-kind={cat}
+                          key={cat}
+                          onClick={() => setCategory(category === cat ? undefined : cat)}
+                          aria-pressed={category === cat}
+                        >
+                          <PlaceIcon category={cat} />
+                          {titles[cat]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="results-count">
+                    <span role="status">
+                      {results.length} {results.length === 1 ? 'place' : 'places'}
+                      {position && ' · Straight-line distance'}
+                    </span>
+                    {position && <button onClick={locate}>Clear location</button>}
+                  </div>
+                  <div className="results" ref={index}>
+                    {!results.length && (
+                      <div className="empty">
+                        <h2>{onlySaved && !saved.length ? 'No saved places yet' : 'No places found'}</h2>
+                        <p>
+                          {onlySaved && !saved.length
+                            ? 'Open a place and select Save to keep it here.'
+                            : 'Try a name, department, or another category.'}
+                        </p>
+                        <button className="control" onClick={() => reset()}>
+                          View all places
+                        </button>
+                        {assistant &&
+                          !onlySaved &&
+                          !category &&
+                          query.trim().length > 1 &&
+                          searchTerms(query).length > 0 && (
+                            <button className="control primary" onClick={ask} disabled={asking}>
+                              {asking ? 'Searching…' : 'Ask OpenAI to suggest a place'}
+                            </button>
+                          )}
+                      </div>
+                    )}
+                    {results.map((p) => (
+                      <button
+                        className="row"
+                        data-kind={p.category}
+                        key={p.id}
+                        onMouseEnter={() => setHighlight(p.id)}
+                        onMouseLeave={() => setHighlight(undefined)}
+                        onFocus={() => setHighlight(p.id)}
+                        onBlur={() => setHighlight(undefined)}
+                        onClick={() => select(p)}
+                      >
+                        <span className="kind">
+                          <PlaceIcon category={p.category} />
+                        </span>
+                        <span className="row-info">
+                          <strong>{p.name}</strong>
+                          <span>{summary(p)}</span>
+                        </span>
+                        {position && (
+                          <span className="distance">{distanceText(meters(position, p.coordinates))}</span>
+                        )}
+                        {saved.includes(p.id) ? (
+                          <Bookmark fill="currentColor" aria-label="Saved" size={15} />
+                        ) : (
+                          <ChevronRight aria-hidden size={16} />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </aside>
@@ -412,10 +517,16 @@ export default function Campus({ assistant, routing }: { assistant: boolean; rou
           highlight={highlight}
           route={route}
           position={position}
+          locate={locate}
+          locating={locating}
           filtered={Boolean(query.trim() || category || onlySaved)}
           notify={setNotice}
         />
       </div>
+      <footer className="h-[27px] bg-gradient-to-r from-red-900 to-red-700 text-white flex items-center justify-between">
+        <span>© 2024 Tazeem Mahashin, RPInSight</span>
+        <span className="text-gray-200">Troy, NY 12180</span>
+      </footer>
       <dialog ref={dialog} aria-labelledby="guide-title">
         <button className="dismiss" onClick={() => dialog.current?.close()} aria-label="Close guide">
           <X size={18} />

@@ -2,7 +2,7 @@
 
 Find a study room, dining hall, lecture building or parking lot at Rensselaer Polytechnic Institute in Troy, NY. The map and all 22 places work locally without an account or API key.
 
-![RPInSight’s searchable campus directory beside a map of RPI with labeled pins for study, dining, lecture and parking](docs/campus.png)
+![RPInSight with Puckman, campus search and a map of RPI with labeled places](docs/campus.png)
 
 Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Mobile view](docs/mobile.png) · [Map data and corrections](docs/map-data.md)
 
@@ -23,7 +23,7 @@ Open [localhost:3000](http://localhost:3000). Try these searches or follow a pla
 | `silent study` | Open [Folsom Library](http://localhost:3000/#folsom), check listed hours and save the pin. |
 | `visitor parking` | Compare permit requirements, copy a link or open the destination in Google Maps. |
 
-Press **/** to search and **Esc** to return. Select a numbered marker to explore nearby places. **Near me** uses one location reading to sort by straight-line distance. Saved places stay in this browser.
+Click Puckman or press **/** to focus search. Press **Enter** to submit or **Shift+Enter** for a new line. **Browse places** opens the full directory. Press **Esc** to return. Select a numbered marker to explore nearby places. **Near me** uses one location reading to sort by straight-line distance. Saved places stay in this browser.
 
 This independent guide covers a subset of campus. Check current schedules, parking signs and entrances before travelling. The [data notes](docs/map-data.md) document three pin corrections and an approximate parking area.
 

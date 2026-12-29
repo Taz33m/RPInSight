@@ -12,6 +12,7 @@ import {
 import { places, sourceLink, titles, type Place } from '@/lib/campus'
 import { distanceText, isRoute, meters, type Route, type Point, type Mode } from '@/lib/geo'
 import { PlaceIcon } from './PlaceIcon'
+import TransportModeSelector from './TransportModeSelector'
 
 type DetailsProps = {
   place: Place
@@ -118,19 +119,14 @@ function Directions({ place, position, locate, setRoute, route }: DetailsProps) 
             </option>
           ))}
       </select>
+      <TransportModeSelector
+        selectedMode={mode}
+        onModeChange={(next) => {
+          reset()
+          setMode(next)
+        }}
+      />
       <div className="actions">
-        <select
-          aria-label="Travel mode"
-          value={mode}
-          onChange={(e) => {
-            reset()
-            setMode(e.target.value as Mode)
-          }}
-        >
-          <option value="walking">Walk</option>
-          <option value="cycling">Bike</option>
-          <option value="driving">Drive</option>
-        </select>
         {route ? (
           <button className="control" onClick={reset}>
             Clear route
@@ -199,7 +195,7 @@ export default function Details(props: DetailsProps) {
           {saved ? 'Saved' : 'Save'}
         </button>
       </div>
-      <div className="detail-content">
+      <div className="detail-content rounded-lg border border-gray-200 bg-white/90 p-4 shadow-lg backdrop-blur-sm">
         <div className="category" data-kind={place.category}>
           <PlaceIcon category={place.category} />
           {titles[place.category]}
@@ -211,7 +207,10 @@ export default function Details(props: DetailsProps) {
           <MapPin size={15} />
           {place.location}
         </p>
-        <p>{place.notes}</p>
+        <p className="assistant-reply">
+          <strong>Campus assistant: </strong>
+          {place.notes}
+        </p>
         {place.approximate && (
           <p className="caution">Approximate lot area. Verify the exact lot and permit before leaving.</p>
         )}
